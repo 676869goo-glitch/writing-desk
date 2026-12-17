@@ -212,6 +212,21 @@
       -webkit-user-select: none;
       transition: box-shadow 0.12s ease, transform 0.12s ease;
     }
+    .drag-token-tag {
+      background: linear-gradient(180deg, #efe4ce 0%, #e4d4b7 100%);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22), 0 1px 2px rgba(0, 0, 0, 0.14) !important;
+      white-space: nowrap;
+    }
+    .drag-token-tag.dragging {
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.34) !important;
+      transform: translate(-50%, -50%) scale(1.06) !important;
+    }
+    .drag-token-tag .tag-live-badge {
+      display: none;
+    }
+    .drag-token-tag.dragging .tag-live-badge {
+      display: inline-flex;
+    }
     .drag-token.dragging {
       z-index: 40 !important;
       cursor: grabbing !important;
@@ -424,9 +439,17 @@
             <input id="quickDropImgInput" type="file" accept="image/*" class="hidden" />
           </label>
           <button id="quickDropAddBtn" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-ink text-paper hover:opacity-90 transition">丢进去</button>
-          <button id="toggleMatViewBtn" class="px-3 py-2 rounded-xl text-xs font-medium border border-wood/20 bg-linen text-wood hover:bg-parchment/70 transition flex items-center gap-1" title="切换拖拽桌面 / 列表视图">
-            <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i><span id="toggleMatViewLabel">列表</span>
-          </button>
+          <div id="matViewSwitch" class="inline-flex items-center rounded-xl border border-wood/20 bg-linen p-0.5 shrink-0" role="group" aria-label="色谱显示模式（仅当前设备生效）">
+            <button type="button" data-mat-view="board" class="mat-view-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1 whitespace-nowrap" title="大卡自由桌面">
+              <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i><span>大卡</span>
+            </button>
+            <button type="button" data-mat-view="tags" class="mat-view-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1 whitespace-nowrap" title="小标签模式（适合手机）">
+              <i data-lucide="tags" class="w-3.5 h-3.5"></i><span>小标签</span>
+            </button>
+            <button type="button" data-mat-view="list" class="mat-view-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1 whitespace-nowrap" title="列表视图">
+              <i data-lucide="list" class="w-3.5 h-3.5"></i><span>列表</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -1470,6 +1493,19 @@
     }
 
     // ==================== TAB 2: 材料色谱 ====================
+    const MAT_VIEW_LOCAL_KEY = 'NovelToolbox_MatViewMode_v1';
+    function getLocalMatViewMode() {
+      try {
+        const saved = localStorage.getItem(MAT_VIEW_LOCAL_KEY);
+        if (saved === 'board' || saved === 'tags' || saved === 'list') return saved;
+      } catch (e) {}
+      return state.materialViewMode === 'list' ? 'list' : 'board';
+    }
+    function setLocalMatViewMode(mode) {
+      if (mode !== 'board' && mode !== 'tags' && mode !== 'list') return;
+      try { localStorage.setItem(MAT_VIEW_LOCAL_KEY, mode); } catch (e) {}
+    }
+
     function renderMaterialsView() {
       // Zone buttons styling
       document.querySelectorAll('.zone-btn').forEach((btn) => {
@@ -1501,8 +1537,12 @@
 
 
 
-      const viewLabel = document.getElementById('toggleMatViewLabel');
-      if (viewLabel) viewLabel.textContent = (state.materialViewMode === 'board') ? '列表' : '自由桌面';
+      const viewMode = getLocalMatViewMode();
+      const isTagMode = viewMode === 'tags';
+      document.querySelectorAll('.mat-view-btn').forEach((btn) => {
+        const active = btn.dataset.matView === viewMode;
+        btn.className = `mat-view-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1 whitespace-nowrap ${active ? 'bg-wood text-paper shadow-sm' : 'text-wood hover:bg-parchment/70'}`;
+      });
 
       const container = document.getElementById('materialsContainer');
       if (filtered.length === 0) {
@@ -1510,7 +1550,7 @@
         return;
       }
 
-      if (state.materialViewMode !== 'list') {
+      if (viewMode !== 'list') {
         // Ensure every item has a valid posY
         filtered.forEach((m, i) => {
           if (typeof m.posY !== 'number' || Number.isNaN(m.posY)) {
@@ -1520,10 +1560,10 @@
 
         container.innerHTML = `
           <div class="mb-2 flex items-center justify-between text-[11px] text-inkmuted px-1">
-            <span>按住任意小物件用鼠标或手指自由拖动（左右改“现实 ↔ 幻想”位置，上下错落摆放），轻点卡片可展开或编辑。</span>
-            <span class="hidden sm:inline">${filtered.length} 件物件</span>
+            <span>${isTagMode ? '小标签模式（仅影响当前设备）：拖动标签改位置，轻点标签看详情、置顶或删除。' : '按住任意小物件用鼠标或手指自由拖动（左右改“现实 ↔ 幻想”位置，上下错落摆放），轻点卡片可展开或编辑。'}</span>
+            <span class="hidden sm:inline shrink-0 ml-2">${filtered.length} 件物件</span>
           </div>
-          <div id="spectrumBoard" class="relative w-full h-[520px] sm:h-[580px] rounded-2xl border border-wood/20 spectrum-board-bg overflow-hidden card-shadow ring-1 ring-brass/30">
+          <div id="spectrumBoard" class="relative w-full ${isTagMode ? 'h-[440px] sm:h-[520px]' : 'h-[520px] sm:h-[580px]'} rounded-2xl border border-wood/20 spectrum-board-bg overflow-hidden card-shadow ring-1 ring-brass/30">
             <!-- Zone Labels & Dividers -->
             <div class="absolute inset-y-0 left-[33.3%] w-px border-l border-dashed border-ink/20 pointer-events-none"></div>
             <div class="absolute inset-y-0 left-[66.6%] w-px border-l border-dashed border-ink/20 pointer-events-none"></div>
@@ -1535,11 +1575,24 @@
             ${filtered.map((m, idx) => {
               const meta = spectrumMeta(m.spectrum);
               const pinned = isPinned('material', m.id);
-              const left = Math.max(8, Math.min(92, m.spectrum));
+              const left = Math.max(isTagMode ? 12 : 8, Math.min(isTagMode ? 88 : 92, m.spectrum));
               const top = Math.max(14, Math.min(86, m.posY));
               const typeIcon = m.type === 'book' ? 'book' : m.type === 'image' ? 'image' : m.type === 'music' ? 'music' : 'lightbulb';
               const hasImg = !!(m.imageData || (m.type === 'image' && m.url));
               const tilt = ((idx % 3) - 1) * 1.4;
+              if (isTagMode) {
+                return `
+                  <div data-token-id="${esc(m.id)}"
+                       class="drag-token drag-token-tag absolute rounded-full border ${pinned ? 'border-brass ring-2 ring-brass/45' : 'border-[#8f7455]/75'} px-2.5 py-1 flex items-center gap-1.5 cursor-grab max-w-[140px] sm:max-w-[175px]"
+                       style="left:${left}%; top:${top}%; transform: translate(-50%, -50%); z-index:${10 + idx};"
+                       title="${esc(m.title)}（${meta.label} ${m.spectrum}）">
+                    <span class="token-dot w-2 h-2 rounded-full shrink-0 pointer-events-none" style="background:${meta.color};"></span>
+                    <i data-lucide="${typeIcon}" class="w-3 h-3 text-inkmuted/80 shrink-0 pointer-events-none"></i>
+                    <span class="font-serif font-bold text-[11px] text-[#231b13] truncate pointer-events-none">${esc(m.title)}</span>
+                    ${pinned ? `<i data-lucide="pin" class="w-2.5 h-2.5 text-brass shrink-0 pointer-events-none"></i>` : ''}
+                    <span class="token-badge tag-live-badge absolute -top-6 left-1/2 -translate-x-1/2 text-[10px] px-1.5 py-0.5 rounded-full border font-medium whitespace-nowrap shadow-sm pointer-events-none ${meta.badgeClass}">${meta.label} ${m.spectrum}</span>
+                  </div>`;
+              }
               return `
                 <div data-token-id="${esc(m.id)}"
                      class="drag-token absolute w-40 sm:w-48 rounded-xl border-2 border-t-[5px] ${pinned ? 'border-brass ring-2 ring-brass/45' : 'border-[#8f7455]/70'} p-2.5 shadow-lg cursor-grab"
@@ -1623,17 +1676,21 @@
             const px = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
             const py = Math.max(12, Math.min(88, ((e.clientY - rect.top) / rect.height) * 100));
             const spec = Math.round(px);
-            token.style.left = Math.max(8, Math.min(92, px)) + '%';
+            token.style.left = Math.max(isTagMode ? 12 : 8, Math.min(isTagMode ? 88 : 92, px)) + '%';
             token.style.top = py + '%';
             const mat = state.materials.find((x) => x.id === token.dataset.tokenId);
             if (mat) {
               mat.spectrum = spec;
               mat.posY = Math.round(py);
               const meta = spectrumMeta(spec);
+              const dot = token.querySelector('.token-dot');
+              if (dot) dot.style.background = meta.color;
               const badge = token.querySelector('.token-badge');
               if (badge) {
                 badge.textContent = `${meta.label} ${spec}`;
-                badge.className = `token-badge text-[10px] px-1.5 py-0.5 rounded-full border font-medium ${meta.badgeClass}`;
+                badge.className = isTagMode
+                  ? `token-badge tag-live-badge absolute -top-6 left-1/2 -translate-x-1/2 text-[10px] px-1.5 py-0.5 rounded-full border font-medium whitespace-nowrap shadow-sm pointer-events-none ${meta.badgeClass}`
+                  : `token-badge text-[10px] px-1.5 py-0.5 rounded-full border font-medium ${meta.badgeClass}`;
               }
 
             }
@@ -1764,8 +1821,19 @@
           </div>
         `,
         footerHtml: `
-          <button onclick="closeModal()" class="px-3.5 py-1.5 rounded-lg text-xs border border-wood/20 hover:bg-linen">取消</button>
-          <button id="matSaveBtn" class="px-4 py-1.5 rounded-lg text-xs font-medium bg-wood text-paper hover:bg-woodlight">保存材料</button>
+          <div class="flex items-center justify-between gap-2 w-full flex-wrap">
+            <div class="flex items-center gap-1.5">
+              ${existing ? `
+                <button id="matPinBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs border transition ${isPinned('material', existing.id) ? 'bg-brass text-paper border-brass' : 'border-wood/20 bg-linen text-wood hover:bg-parchment/70'}">${isPinned('material', existing.id) ? '已在桌边' : '抽到桌边'}</button>
+                <button id="matDelBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs border border-secret/30 text-secret hover:bg-secret/10 transition">删除</button>
+                ${existing.url && existing.type !== 'image' ? `<a href="${esc(existing.url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg text-xs border border-wood/20 text-real hover:bg-linen transition">打开链接</a>` : ''}
+              ` : ''}
+            </div>
+            <div class="flex items-center gap-2 ml-auto">
+              <button onclick="closeModal()" class="px-3.5 py-1.5 rounded-lg text-xs border border-wood/20 hover:bg-linen">取消</button>
+              <button id="matSaveBtn" class="px-4 py-1.5 rounded-lg text-xs font-medium bg-wood text-paper hover:bg-woodlight">保存材料</button>
+            </div>
+          </div>
         `
       });
 
@@ -1799,6 +1867,30 @@
         document.getElementById('matImgPreview').classList.add('hidden');
         document.getElementById('matClearImg').classList.add('hidden');
       });
+
+      const matPinBtn = document.getElementById('matPinBtn');
+      if (matPinBtn && existing) {
+        matPinBtn.onclick = () => {
+          togglePin('material', existing.id);
+          const nowPinned = isPinned('material', existing.id);
+          matPinBtn.textContent = nowPinned ? '已在桌边' : '抽到桌边';
+          matPinBtn.className = `px-2.5 py-1.5 rounded-lg text-xs border transition ${nowPinned ? 'bg-brass text-paper border-brass' : 'border-wood/20 bg-linen text-wood hover:bg-parchment/70'}`;
+        };
+      }
+      const matDelBtn = document.getElementById('matDelBtn');
+      if (matDelBtn && existing) {
+        matDelBtn.onclick = () => {
+          confirmModal('删除材料', `确定删除「${existing.title}」吗？`, () => {
+            state.materials = state.materials.filter((x) => x.id !== existing.id);
+            saveState();
+            renderMaterialsView();
+            renderDeskTray();
+            updateBadges();
+            refreshIcons();
+            showToast('已删除材料');
+          });
+        };
+      }
 
       document.getElementById('matSaveBtn').onclick = () => {
         const title = document.getElementById('matTitle').value.trim();
@@ -2643,7 +2735,7 @@
           </div>
           <div>
             <label class="block text-xs text-inkmuted mb-1">额外补充要求（可选）</label>
-            <input id="gpExtra" type="text" placeholder="例如：这场戏让莫多先陪笑周旋，别急着摸枪…" class="w-full px-3 py-1.5 rounded-lg border border-wood/20 bg-paper text-xs" />
+            <input id="gpExtra" type="text" placeholder="例如：这场戏让角色先陪笑周旋，别急着摊牌…" class="w-full px-3 py-1.5 rounded-lg border border-wood/20 bg-paper text-xs" />
           </div>
           <div>
             <div class="flex items-center justify-between text-xs text-inkmuted mb-1">
@@ -3307,11 +3399,12 @@
         }
         e.target.value = '';
       });
-      document.getElementById('toggleMatViewBtn').addEventListener('click', () => {
-        state.materialViewMode = state.materialViewMode === 'list' ? 'board' : 'list';
-        saveState();
-        renderMaterialsView();
-        refreshIcons();
+      document.querySelectorAll('.mat-view-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setLocalMatViewMode(btn.dataset.matView);
+          renderMaterialsView();
+          refreshIcons();
+        });
       });
       document.querySelectorAll('.zone-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
