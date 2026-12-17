@@ -186,6 +186,33 @@
     .reader-theme-dark { background: #1c1b19; color: #d8d0c5; }
     .reader-theme-dark .reader-bar { background: rgba(28, 27, 25, 0.94); border-color: #3a3630; color: #d8d0c5; }
     .reader-theme-dark .reader-muted { color: #9c9284; }
+    .reader-theme-dark .reader-page-bar { background: rgba(28, 27, 25, 0.94); border-color: #3a3630; color: #d8d0c5; }
+    #readerPagedViewport {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      height: 100%;
+      touch-action: pan-y;
+    }
+    #readerPagedTrack {
+      height: 100%;
+      column-gap: 48px;
+      column-fill: auto;
+      transition: transform 0.24s cubic-bezier(0.22, 0.61, 0.36, 1);
+      will-change: transform;
+    }
+    #readerPagedTrack > * { break-inside: auto; }
+    .desk-paged-viewport {
+      height: clamp(360px, 56vh, 620px);
+      overflow-y: hidden !important;
+      scroll-behavior: smooth;
+      position: relative;
+    }
+    .bookmark-ribbon-active {
+      color: #b45309 !important;
+      border-color: rgba(180, 83, 9, 0.45) !important;
+      background: rgba(245, 158, 11, 0.14) !important;
+    }
     .card-shadow { box-shadow: 0 1px 3px rgba(44,36,29,0.06), 0 1px 2px rgba(44,36,29,0.04); }
     .card-shadow:hover { box-shadow: 0 4px 12px rgba(44,36,29,0.09); }
     .desk-shadow { box-shadow: 0 10px 30px rgba(44,36,29,0.08); }
@@ -554,6 +581,7 @@
               <button type="button" data-insert="　　" class="desk-insert-btn px-1.5 py-1 rounded hover:bg-parchment border border-wood/10 text-ink">缩进</button>
               <button type="button" data-insert="&#10;&#10;***&#10;&#10;" class="desk-insert-btn px-1.5 py-1 rounded hover:bg-parchment border border-wood/10 text-ink">分节</button>
               <button type="button" id="deskLinedToggleBtn" class="px-2 py-1 rounded hover:bg-parchment border border-wood/15 text-wood">横格线</button>
+              <button type="button" id="deskPageModeBtn" class="px-2 py-1 rounded hover:bg-parchment border border-wood/20 text-wood font-medium" title="切换翻页模式 / 连续滚动（仅当前设备生效）">翻页</button>
               <button type="button" id="deskExportTxtBtn" class="px-2 py-1 rounded hover:bg-parchment border border-wood/15 text-wood">.txt</button>
               <button type="button" id="deskExportMdBtn" class="px-2 py-1 rounded hover:bg-parchment border border-wood/15 text-wood">.md</button>
             </div>
@@ -564,8 +592,26 @@
           </div>
 
           <!-- Rich-Text Editor Surface -->
-          <div class="p-4 sm:px-8 sm:py-6 flex-1 overflow-y-auto">
+          <div id="deskPageViewport" class="p-4 sm:px-8 sm:py-6 flex-1 overflow-y-auto">
             <div id="deskBodyInput" contenteditable="true" spellcheck="false" data-placeholder="开始写作，或先在右侧桌边托盘抽几张工具卡与灵感摆在手边……" class="desk-editor w-full min-h-[52vh] lg:min-h-[62vh] bg-transparent font-serif text-ink focus:outline-none break-words" style="font-size:17px;line-height:1.9;"></div>
+          </div>
+          <!-- Desk Pagination & Bookmark Bar -->
+          <div id="deskPageBar" class="hidden px-3 sm:px-6 py-2 border-t border-wood/10 bg-[#faf4e8]/95 flex items-center justify-between gap-2 text-xs text-inkmuted select-none">
+            <button type="button" id="deskPrevPageBtn" class="px-2.5 py-1 rounded-lg border border-wood/20 bg-paper hover:bg-parchment/70 text-ink disabled:opacity-35 flex items-center gap-1">
+              <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i><span>上一页</span>
+            </button>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="deskPageJumpBtn" class="px-2.5 py-1 rounded-lg border border-wood/20 bg-paper hover:bg-parchment/70 text-ink font-medium tabular-nums" title="点击跳转到指定页码或查看书签">第 1 / 1 页</button>
+              <button type="button" id="deskBookmarkToggleBtn" class="px-2 py-1 rounded-lg border border-wood/20 bg-paper hover:bg-parchment/70 text-inkmuted flex items-center gap-1 transition" title="在当前页添加或取消书签">
+                <i data-lucide="bookmark" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">书签</span>
+              </button>
+              <button type="button" id="deskBookmarkListBtn" class="px-2 py-1 rounded-lg border border-wood/20 bg-paper hover:bg-parchment/70 text-wood flex items-center gap-1 tabular-nums" title="查看并跳转书签">
+                <i data-lucide="bookmark-check" class="w-3.5 h-3.5"></i><span id="deskBookmarkCount">0</span>
+              </button>
+            </div>
+            <button type="button" id="deskNextPageBtn" class="px-2.5 py-1 rounded-lg border border-wood/20 bg-paper hover:bg-parchment/70 text-ink disabled:opacity-35 flex items-center gap-1">
+              <span>下一页</span><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
           </div>
         </div>
 
@@ -660,6 +706,12 @@
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
+        <button id="readerBookmarkToggleBtn" class="px-2 py-1 rounded-lg text-xs font-medium border border-current/20 hover:bg-black/5 flex items-center gap-1 transition" title="给当前页加/去书签">
+          <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+        </button>
+        <button id="readerPageModeBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-current/20 hover:bg-black/5 flex items-center gap-1" title="切换翻页 / 滚动（仅当前设备生效）">
+          <span>翻页</span>
+        </button>
         <button id="readerToDeskBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-current/20 hover:bg-black/5 flex items-center gap-1">
           <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">拿去编辑</span>
         </button>
@@ -698,7 +750,7 @@
       </div>
     </div>
 
-    <!-- Scrollable Reading Body -->
+    <!-- Reading Body (Scroll Mode) -->
     <div id="readerScrollArea" class="flex-1 overflow-y-auto px-5 sm:px-8 py-8 sm:py-12">
       <article class="max-w-2xl mx-auto">
         <h1 id="readerBodyTitle" class="font-serif text-2xl sm:text-3xl font-bold mb-2 leading-snug"></h1>
@@ -714,6 +766,38 @@
           </button>
         </div>
       </article>
+    </div>
+
+    <!-- Reading Body (Horizontal E-book Paged Mode) -->
+    <div id="readerPagedArea" class="hidden flex-1 overflow-hidden px-5 sm:px-10 py-5 sm:py-7 relative">
+      <div class="max-w-3xl mx-auto h-full relative">
+        <div id="readerPagedViewport">
+          <div id="readerPagedTrack">
+            <h1 id="readerPagedTitle" class="font-serif text-2xl sm:text-3xl font-bold mb-2 leading-snug"></h1>
+            <div id="readerPagedMeta" class="text-xs opacity-60 mb-5 pb-3 border-b border-current/15"></div>
+            <div id="readerPagedContent" class="whitespace-pre-wrap break-words"></div>
+          </div>
+        </div>
+        <!-- Tap Zones for quick page turning -->
+        <button type="button" id="readerTapPrev" class="absolute inset-y-0 left-0 w-[20%] bg-transparent cursor-w-resize focus:outline-none" aria-label="上一页"></button>
+        <button type="button" id="readerTapNext" class="absolute inset-y-0 right-0 w-[20%] bg-transparent cursor-e-resize focus:outline-none" aria-label="下一页"></button>
+      </div>
+    </div>
+
+    <!-- Bottom Paged Navigation & Bookmark Bar -->
+    <div id="readerPageBar" class="reader-page-bar hidden shrink-0 border-t border-black/10 bg-white/85 backdrop-blur px-3 sm:px-6 py-2 flex items-center justify-between gap-2 text-xs select-none">
+      <button type="button" id="readerPagedPrevBtn" class="px-3 py-1.5 rounded-lg border border-current/20 hover:bg-black/5 flex items-center gap-1 disabled:opacity-30">
+        <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i><span id="readerPagedPrevLabel">上一页</span>
+      </button>
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="readerPageJumpBtn" class="px-3 py-1.5 rounded-lg border border-current/20 hover:bg-black/5 font-medium tabular-nums" title="点击跳转页码或查看书签">第 1 / 1 页</button>
+        <button type="button" id="readerBookmarkListBtn" class="px-2.5 py-1.5 rounded-lg border border-current/20 hover:bg-black/5 flex items-center gap-1 tabular-nums" title="查看书签列表">
+          <i data-lucide="bookmark-check" class="w-3.5 h-3.5"></i><span id="readerBookmarkCount">0</span>
+        </button>
+      </div>
+      <button type="button" id="readerPagedNextBtn" class="px-3 py-1.5 rounded-lg border border-current/20 hover:bg-black/5 flex items-center gap-1 disabled:opacity-30">
+        <span id="readerPagedNextLabel">下一页</span><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+      </button>
     </div>
   </div>
 
@@ -2289,6 +2373,349 @@
         : '"Inter", "PingFang SC", "Microsoft YaHei", sans-serif';
       document.getElementById('rFontSizeVal').textContent = state.readerPrefs.fontSize;
       document.getElementById('rFontFamilyToggle').textContent = state.readerPrefs.serif ? '宋体衬线' : '黑体无衬线';
+      if (!document.getElementById('readerOverlay').classList.contains('hidden') && getLocalReaderMode() === 'page') {
+        requestAnimationFrame(() => layoutReaderPages(readerTotalPages > 1 ? readerPageIndex / (readerTotalPages - 1) : 0));
+      }
+    }
+
+    // ==================== PAGINATION, JUMP & BOOKMARKS ====================
+    const READER_MODE_KEY = 'NovelToolbox_ReaderMode_v1';
+    const DESK_PAGE_MODE_KEY = 'NovelToolbox_DeskPageMode_v1';
+    let readerPageIndex = 0;
+    let readerTotalPages = 1;
+    let readerStride = 0;
+    let deskPageIndex = 0;
+    let deskTotalPages = 1;
+
+    function getLocalReaderMode() {
+      try {
+        const v = localStorage.getItem(READER_MODE_KEY);
+        if (v === 'page' || v === 'scroll') return v;
+      } catch (e) {}
+      return 'page';
+    }
+    function setLocalReaderMode(mode) {
+      try { localStorage.setItem(READER_MODE_KEY, mode === 'scroll' ? 'scroll' : 'page'); } catch (e) {}
+    }
+    function getLocalDeskPageMode() {
+      try {
+        const v = localStorage.getItem(DESK_PAGE_MODE_KEY);
+        if (v === 'page' || v === 'scroll') return v;
+      } catch (e) {}
+      return 'page';
+    }
+    function setLocalDeskPageMode(mode) {
+      try { localStorage.setItem(DESK_PAGE_MODE_KEY, mode === 'scroll' ? 'scroll' : 'page'); } catch (e) {}
+    }
+
+    function getActiveReaderDocObj() {
+      if (currentReaderIsDraft) return state.deskDraft;
+      return state.docs.find((d) => d.id === currentReaderDocId) || null;
+    }
+
+    function getSnippetForPage(plainText, pageIdx, totalPages) {
+      const clean = (plainText || '').replace(/\s+/g, ' ').trim();
+      if (!clean) return '空白页';
+      if (totalPages <= 1) return clean.slice(0, 28);
+      const start = Math.floor((pageIdx / totalPages) * clean.length);
+      return clean.slice(start, start + 28) + (start + 28 < clean.length ? '…' : '');
+    }
+
+    function ensureBookmarksArr(obj) {
+      if (!obj) return [];
+      if (!Array.isArray(obj.bookmarks)) obj.bookmarks = [];
+      return obj.bookmarks;
+    }
+
+    function openJumpAndBookmarksModal({ title, currentPage, totalPages, bookmarks, onJump, onToggleCurrent, onDeleteBookmark }) {
+      const isCurBookmarked = bookmarks.some((b) => b.page === currentPage);
+      const sorted = [...bookmarks].sort((a, b) => a.page - b.page);
+      openModal({
+        title: title || '跳转页码与书签',
+        maxWidth: 'max-w-md',
+        bodyHtml: `
+          <div class="p-3 rounded-xl bg-linen/70 border border-wood/15 space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-medium text-ink">跳转到指定页</span>
+              <span class="text-inkmuted tabular-nums">共 ${totalPages} 页（当前第 ${currentPage} 页）</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="jumpPageRange" type="range" min="1" max="${Math.max(1, totalPages)}" value="${currentPage}" class="flex-1 accent-[#5c4332]" />
+              <input id="jumpPageInput" type="number" min="1" max="${Math.max(1, totalPages)}" value="${currentPage}" class="w-16 px-2 py-1 rounded-lg border border-wood/25 bg-paper text-center text-xs tabular-nums" />
+              <button id="jumpPageGoBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-medium bg-wood text-paper hover:bg-woodlight">跳转</button>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-ink">书签列表（${sorted.length}）</span>
+              <button id="modalToggleCurBmBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs border transition ${isCurBookmarked ? 'bookmark-ribbon-active' : 'border-wood/20 bg-paper text-wood hover:bg-linen'}">
+                ${isCurBookmarked ? '取消本页书签' : '给当前页加书签'}
+              </button>
+            </div>
+            ${sorted.length === 0 ? `<div class="py-5 text-center text-xs text-inkmuted border border-dashed border-wood/20 rounded-xl">还没有书签。点上方按钮即可给当前页打标记。</div>` : `
+              <div class="space-y-1.5 max-h-56 overflow-y-auto pr-0.5">
+                ${sorted.map((bm, i) => `
+                  <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-paper border border-wood/15 hover:border-brass/60 transition">
+                    <button type="button" data-bm-jump="${i}" class="flex-1 min-w-0 text-left">
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-[11px] font-bold text-brass tabular-nums shrink-0">第 ${Math.min(bm.page, totalPages)} 页</span>
+                        <span class="text-[11px] text-inkmuted truncate">${esc(bm.snippet || '')}</span>
+                      </div>
+                    </button>
+                    <button type="button" data-bm-del="${i}" class="text-inkmuted hover:text-secret p-1 rounded shrink-0" title="删除书签">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        `,
+        footerHtml: `<button onclick="closeModal()" class="px-3.5 py-1.5 rounded-lg text-xs border border-wood/20 hover:bg-linen">关闭</button>`
+      });
+      refreshIcons();
+      const range = document.getElementById('jumpPageRange');
+      const num = document.getElementById('jumpPageInput');
+      range.addEventListener('input', () => { num.value = range.value; });
+      num.addEventListener('input', () => { range.value = Math.max(1, Math.min(totalPages, Number(num.value) || 1)); });
+      document.getElementById('jumpPageGoBtn').onclick = () => {
+        const target = Math.max(1, Math.min(totalPages, Number(num.value) || 1));
+        closeModal();
+        onJump(target - 1);
+      };
+      document.getElementById('modalToggleCurBmBtn').onclick = () => {
+        onToggleCurrent();
+        closeModal();
+      };
+      document.querySelectorAll('[data-bm-jump]').forEach((btn) => {
+        btn.onclick = () => {
+          const bm = sorted[Number(btn.dataset.bmJump)];
+          if (!bm) return;
+          const pIdx = bm.ratio != null && totalPages > 1
+            ? Math.max(0, Math.min(totalPages - 1, Math.round(bm.ratio * (totalPages - 1))))
+            : Math.max(0, Math.min(totalPages - 1, bm.page - 1));
+          closeModal();
+          onJump(pIdx);
+        };
+      });
+      document.querySelectorAll('[data-bm-del]').forEach((btn) => {
+        btn.onclick = () => {
+          const bm = sorted[Number(btn.dataset.bmDel)];
+          if (!bm) return;
+          onDeleteBookmark(bm);
+          closeModal();
+          showToast('已删除书签');
+        };
+      });
+    }
+
+    // ---- Reader Pagination Helpers ----
+    function layoutReaderPages(preserveRatio = null) {
+      const mode = getLocalReaderMode();
+      const modeBtn = document.getElementById('readerPageModeBtn');
+      if (modeBtn) modeBtn.textContent = mode === 'page' ? '翻页' : '滚动';
+      const scrollArea = document.getElementById('readerScrollArea');
+      const pagedArea = document.getElementById('readerPagedArea');
+      const pageBar = document.getElementById('readerPageBar');
+      const bmToggle = document.getElementById('readerBookmarkToggleBtn');
+      if (mode !== 'page') {
+        scrollArea.classList.remove('hidden');
+        pagedArea.classList.add('hidden');
+        pageBar.classList.add('hidden');
+        if (bmToggle) bmToggle.classList.add('hidden');
+        return;
+      }
+      scrollArea.classList.add('hidden');
+      pagedArea.classList.remove('hidden');
+      pageBar.classList.remove('hidden');
+      if (bmToggle) bmToggle.classList.remove('hidden');
+
+      const vp = document.getElementById('readerPagedViewport');
+      const track = document.getElementById('readerPagedTrack');
+      const rPagedContent = document.getElementById('readerPagedContent');
+      if (!vp || !track || !rPagedContent) return;
+
+      const fs = state.readerPrefs.fontSize || 18;
+      const lh = state.readerPrefs.lineHeight || '1.95';
+      const ff = state.readerPrefs.serif ? '"Noto Serif SC", "Songti SC", Georgia, serif' : '"Noto Sans SC", system-ui, sans-serif';
+      rPagedContent.style.fontSize = fs + 'px';
+      rPagedContent.style.lineHeight = lh;
+      rPagedContent.style.fontFamily = ff;
+
+      const vw = Math.max(240, vp.clientWidth);
+      const vh = Math.max(240, vp.clientHeight);
+      const gap = window.innerWidth < 640 ? 32 : 48;
+      track.style.columnGap = gap + 'px';
+      track.style.columnWidth = vw + 'px';
+      track.style.width = vw + 'px';
+      track.style.height = vh + 'px';
+      track.style.transform = 'translateX(0px)';
+
+      readerStride = vw + gap;
+      const rawScrollW = track.scrollWidth;
+      readerTotalPages = Math.max(1, Math.round((rawScrollW + gap) / readerStride));
+
+      const docObj = getActiveReaderDocObj();
+      if (preserveRatio != null) {
+        readerPageIndex = Math.round(preserveRatio * Math.max(0, readerTotalPages - 1));
+      } else if (docObj && typeof docObj.lastPageRatio === 'number' && readerTotalPages > 1) {
+        readerPageIndex = Math.round(docObj.lastPageRatio * (readerTotalPages - 1));
+      }
+      readerPageIndex = Math.max(0, Math.min(readerTotalPages - 1, readerPageIndex));
+      goToReaderPage(readerPageIndex, false);
+    }
+
+    function goToReaderPage(idx, persist = true) {
+      const target = Math.max(0, Math.min(readerTotalPages - 1, idx));
+      readerPageIndex = target;
+      const track = document.getElementById('readerPagedTrack');
+      if (track) track.style.transform = `translateX(${-target * readerStride}px)`;
+      const docObj = getActiveReaderDocObj();
+      const bms = ensureBookmarksArr(docObj);
+      const pageNum = target + 1;
+      const isBm = bms.some((b) => b.page === pageNum);
+
+      const jumpBtn = document.getElementById('readerPageJumpBtn');
+      if (jumpBtn) jumpBtn.textContent = `第 ${pageNum} / ${readerTotalPages} 页`;
+      const bmCnt = document.getElementById('readerBookmarkCount');
+      if (bmCnt) bmCnt.textContent = String(bms.length);
+      const bmToggle = document.getElementById('readerBookmarkToggleBtn');
+      if (bmToggle) bmToggle.classList.toggle('bookmark-ribbon-active', isBm);
+
+      const archiveIdx = currentReaderIsDraft ? -1 : state.docs.findIndex((d) => d.id === currentReaderDocId);
+      const prevBtn = document.getElementById('readerPagedPrevBtn');
+      const nextBtn = document.getElementById('readerPagedNextBtn');
+      const prevLbl = document.getElementById('readerPagedPrevLabel');
+      const nextLbl = document.getElementById('readerPagedNextLabel');
+      if (prevBtn && prevLbl) {
+        if (target > 0) { prevLbl.textContent = '上一页'; prevBtn.disabled = false; }
+        else if (!currentReaderIsDraft && archiveIdx > 0) { prevLbl.textContent = '上一篇'; prevBtn.disabled = false; }
+        else { prevLbl.textContent = '上一页'; prevBtn.disabled = true; }
+      }
+      if (nextBtn && nextLbl) {
+        if (target < readerTotalPages - 1) { nextLbl.textContent = '下一页'; nextBtn.disabled = false; }
+        else if (!currentReaderIsDraft && archiveIdx >= 0 && archiveIdx < state.docs.length - 1) { nextLbl.textContent = '下一篇'; nextBtn.disabled = false; }
+        else { nextLbl.textContent = '下一页'; nextBtn.disabled = true; }
+      }
+
+      if (persist && docObj) {
+        docObj.lastPageRatio = readerTotalPages > 1 ? target / (readerTotalPages - 1) : 0;
+        saveState();
+      }
+    }
+
+    function toggleReaderBookmark() {
+      const docObj = getActiveReaderDocObj();
+      if (!docObj) return;
+      const bms = ensureBookmarksArr(docObj);
+      const pageNum = readerPageIndex + 1;
+      const existIdx = bms.findIndex((b) => b.page === pageNum);
+      if (existIdx >= 0) {
+        bms.splice(existIdx, 1);
+        showToast(`已取消第 ${pageNum} 页书签`);
+      } else {
+        bms.push({
+          page: pageNum,
+          ratio: readerTotalPages > 1 ? readerPageIndex / (readerTotalPages - 1) : 0,
+          snippet: getSnippetForPage(docObj.content || '', readerPageIndex, readerTotalPages),
+          createdAt: Date.now()
+        });
+        showToast(`已在第 ${pageNum} 页添加书签`, 'success');
+      }
+      saveState();
+      goToReaderPage(readerPageIndex, false);
+    }
+
+    // ---- Desk Pagination Helpers ----
+    function getDeskPageHeight() {
+      const vp = document.getElementById('deskPageViewport');
+      if (!vp) return 420;
+      return Math.max(240, vp.clientHeight);
+    }
+
+    function syncDeskPagination(forcePageIdx = null, persist = false) {
+      const mode = getLocalDeskPageMode();
+      const modeBtn = document.getElementById('deskPageModeBtn');
+      const vp = document.getElementById('deskPageViewport');
+      const bar = document.getElementById('deskPageBar');
+      if (!vp || !bar) return;
+      if (modeBtn) {
+        modeBtn.textContent = mode === 'page' ? '翻页中' : '滚动中';
+        modeBtn.classList.toggle('bg-parchment', mode === 'page');
+      }
+      if (mode !== 'page') {
+        vp.classList.remove('desk-paged-viewport');
+        bar.classList.add('hidden');
+        return;
+      }
+      vp.classList.add('desk-paged-viewport');
+      bar.classList.remove('hidden');
+
+      const pageH = getDeskPageHeight();
+      deskTotalPages = Math.max(1, Math.ceil(vp.scrollHeight / pageH));
+      if (forcePageIdx != null) {
+        deskPageIndex = Math.max(0, Math.min(deskTotalPages - 1, forcePageIdx));
+        vp.scrollTop = deskPageIndex * pageH;
+      } else {
+        deskPageIndex = Math.max(0, Math.min(deskTotalPages - 1, Math.round(vp.scrollTop / pageH)));
+      }
+
+      const bms = ensureBookmarksArr(state.deskDraft);
+      const pageNum = deskPageIndex + 1;
+      const isBm = bms.some((b) => b.page === pageNum);
+      const jumpBtn = document.getElementById('deskPageJumpBtn');
+      if (jumpBtn) jumpBtn.textContent = `第 ${pageNum} / ${deskTotalPages} 页`;
+      const bmCnt = document.getElementById('deskBookmarkCount');
+      if (bmCnt) bmCnt.textContent = String(bms.length);
+      const bmBtn = document.getElementById('deskBookmarkToggleBtn');
+      if (bmBtn) bmBtn.classList.toggle('bookmark-ribbon-active', isBm);
+      const prevBtn = document.getElementById('deskPrevPageBtn');
+      const nextBtn = document.getElementById('deskNextPageBtn');
+      if (prevBtn) prevBtn.disabled = deskPageIndex <= 0;
+      if (nextBtn) nextBtn.disabled = deskPageIndex >= deskTotalPages - 1;
+
+      if (persist && state.deskDraft) {
+        state.deskDraft.lastDeskPageRatio = deskTotalPages > 1 ? deskPageIndex / (deskTotalPages - 1) : 0;
+        saveState();
+      }
+    }
+
+    function ensureDeskCaretVisible() {
+      if (getLocalDeskPageMode() !== 'page') return;
+      const vp = document.getElementById('deskPageViewport');
+      if (!vp) return;
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) { syncDeskPagination(); return; }
+      const rect = sel.getRangeAt(0).getBoundingClientRect();
+      if (!rect || (rect.top === 0 && rect.bottom === 0)) { syncDeskPagination(); return; }
+      const vpRect = vp.getBoundingClientRect();
+      if (rect.bottom > vpRect.bottom - 12) {
+        syncDeskPagination(deskPageIndex + 1, true);
+      } else if (rect.top < vpRect.top + 8 && deskPageIndex > 0) {
+        syncDeskPagination(deskPageIndex - 1, true);
+      } else {
+        syncDeskPagination();
+      }
+    }
+
+    function toggleDeskBookmark() {
+      const bms = ensureBookmarksArr(state.deskDraft);
+      const pageNum = deskPageIndex + 1;
+      const existIdx = bms.findIndex((b) => b.page === pageNum);
+      if (existIdx >= 0) {
+        bms.splice(existIdx, 1);
+        showToast(`已取消第 ${pageNum} 页书签`);
+      } else {
+        bms.push({
+          page: pageNum,
+          ratio: deskTotalPages > 1 ? deskPageIndex / (deskTotalPages - 1) : 0,
+          snippet: getSnippetForPage(state.deskDraft.content || '', deskPageIndex, deskTotalPages),
+          createdAt: Date.now()
+        });
+        showToast(`已在第 ${pageNum} 页添加书签`, 'success');
+      }
+      saveState();
+      syncDeskPagination(deskPageIndex, false);
     }
 
     function openReader(docId, fromDraft = false) {
@@ -2332,10 +2759,26 @@
       prevBtn.onclick = () => { if (idx > 0) openReader(state.docs[idx - 1].id); };
       nextBtn.onclick = () => { if (idx >= 0 && idx < state.docs.length - 1) openReader(state.docs[idx + 1].id); };
 
+      document.getElementById('readerPagedTitle').textContent = doc.title || '无题篇章';
+      document.getElementById('readerPagedMeta').textContent = `${doc.series || '未分类'} · ${countWords(doc.content)} 字`;
+      const rpBody = document.getElementById('readerPagedContent');
+      if (htmlSrc && /<[a-z]/i.test(htmlSrc)) {
+        rpBody.innerHTML = htmlSrc;
+      } else {
+        rpBody.textContent = doc.content || '（正文为空）';
+      }
+
       applyReaderPrefs();
       document.getElementById('readerOverlay').classList.remove('hidden');
       const scroller = document.getElementById('readerScrollArea');
       scroller.scrollTop = (!fromDraft && doc.scrollTop) ? doc.scrollTop : 0;
+      readerPageIndex = 0;
+      requestAnimationFrame(() => {
+        layoutReaderPages(null);
+        if (getLocalReaderMode() === 'page' && readerPageIndex > 0) {
+          showToast(`已回到第 ${readerPageIndex + 1} 页`);
+        }
+      });
       refreshIcons();
     }
 
@@ -2360,6 +2803,7 @@
       ed.classList.toggle('lined-paper', !!state.deskPrefs.lined);
       const linedBtn = document.getElementById('deskLinedToggleBtn');
       if (linedBtn) linedBtn.classList.toggle('bg-parchment', !!state.deskPrefs.lined);
+      requestAnimationFrame(() => syncDeskPagination(deskPageIndex, false));
     }
     function startNewBlankDraft() {
       state.deskDraft = { docId: null, title: '', series: '', content: '', contentHtml: '' };
@@ -2371,7 +2815,15 @@
     function loadDocIntoDesk(docId) {
       const d = state.docs.find((x) => x.id === docId);
       if (!d) return;
-      state.deskDraft = { docId: d.id, title: d.title, series: d.series || '', content: d.content || '', contentHtml: d.contentHtml || '' };
+      state.deskDraft = {
+        docId: d.id,
+        title: d.title,
+        series: d.series || '',
+        content: d.content || '',
+        contentHtml: d.contentHtml || '',
+        bookmarks: Array.isArray(d.bookmarks) ? d.bookmarks.map((b) => ({ ...b })) : [],
+        lastDeskPageRatio: typeof d.lastDeskPageRatio === 'number' ? d.lastDeskPageRatio : 0
+      };
       saveState();
       switchTab('desk');
       showToast(`已将「${d.title}」放到写字桌`);
@@ -2389,6 +2841,16 @@
       else ed.innerHTML = plainTextToHtml(state.deskDraft.content || '');
       applyDeskPrefs();
       document.getElementById('deskWordCount').textContent = `${countWords(state.deskDraft.content)} 字`;
+      requestAnimationFrame(() => {
+        const ratio = typeof state.deskDraft.lastDeskPageRatio === 'number' ? state.deskDraft.lastDeskPageRatio : 0;
+        const vp = document.getElementById('deskPageViewport');
+        if (vp && getLocalDeskPageMode() === 'page') {
+          const pages = Math.max(1, Math.ceil(vp.scrollHeight / getDeskPageHeight()));
+          syncDeskPagination(Math.round(ratio * (pages - 1)), false);
+        } else {
+          syncDeskPagination(null, false);
+        }
+      });
       renderDeskTray();
     }
 
@@ -2535,6 +2997,8 @@
           d.series = series;
           d.content = content;
           d.contentHtml = state.deskDraft.contentHtml || '';
+          d.bookmarks = Array.isArray(state.deskDraft.bookmarks) ? state.deskDraft.bookmarks.map((b) => ({ ...b })) : [];
+          d.lastDeskPageRatio = typeof state.deskDraft.lastDeskPageRatio === 'number' ? state.deskDraft.lastDeskPageRatio : 0;
           d.updatedAt = Date.now();
           showToast(`已更新档案「${title}」`, 'success');
         }
@@ -3448,6 +3912,7 @@
         document.getElementById('deskWordCount').textContent = `${countWords(state.deskDraft.content)} 字`;
         document.getElementById('deskSaveStatus').textContent = '已自动暂存';
         saveState();
+        ensureDeskCaretVisible();
       };
       ['deskTitleInput', 'deskSeriesInput', 'deskBodyInput'].forEach((id) => document.getElementById(id).addEventListener('input', onDraftChange));
 
@@ -3581,8 +4046,112 @@
         if (e.target.id === 'mobileTrayBackdrop') e.target.classList.add('hidden');
       });
 
+      // Desk pagination & bookmark events
+      document.getElementById('deskPageModeBtn').addEventListener('click', () => {
+        const next = getLocalDeskPageMode() === 'page' ? 'scroll' : 'page';
+        setLocalDeskPageMode(next);
+        syncDeskPagination(next === 'page' ? 0 : null, false);
+        showToast(next === 'page' ? '已切到翻页写作（仅本设备）' : '已切到滚动写作（仅本设备）');
+      });
+      document.getElementById('deskPrevPageBtn').addEventListener('click', () => syncDeskPagination(deskPageIndex - 1, true));
+      document.getElementById('deskNextPageBtn').addEventListener('click', () => syncDeskPagination(deskPageIndex + 1, true));
+      document.getElementById('deskBookmarkToggleBtn').addEventListener('click', toggleDeskBookmark);
+      const openDeskBmModal = () => {
+        openJumpAndBookmarksModal({
+          title: '写字桌 · 跳转页码与书签',
+          currentPage: deskPageIndex + 1,
+          totalPages: deskTotalPages,
+          bookmarks: ensureBookmarksArr(state.deskDraft),
+          onJump: (pIdx) => syncDeskPagination(pIdx, true),
+          onToggleCurrent: toggleDeskBookmark,
+          onDeleteBookmark: (bm) => {
+            state.deskDraft.bookmarks = ensureBookmarksArr(state.deskDraft).filter((x) => x !== bm);
+            saveState();
+            syncDeskPagination(deskPageIndex, false);
+          }
+        });
+      };
+      document.getElementById('deskPageJumpBtn').addEventListener('click', openDeskBmModal);
+      document.getElementById('deskBookmarkListBtn').addEventListener('click', openDeskBmModal);
+
       // Reader events
       document.getElementById('closeReaderBtn').addEventListener('click', () => document.getElementById('readerOverlay').classList.add('hidden'));
+      document.getElementById('readerPageModeBtn').addEventListener('click', () => {
+        const next = getLocalReaderMode() === 'page' ? 'scroll' : 'page';
+        setLocalReaderMode(next);
+        layoutReaderPages(readerTotalPages > 1 ? readerPageIndex / (readerTotalPages - 1) : 0);
+        showToast(next === 'page' ? '已切到翻页阅读（仅本设备）' : '已切到滚动阅读（仅本设备）');
+      });
+      document.getElementById('readerBookmarkToggleBtn').addEventListener('click', toggleReaderBookmark);
+      const openReaderBmModal = () => {
+        const docObj = getActiveReaderDocObj();
+        if (!docObj) return;
+        openJumpAndBookmarksModal({
+          title: '阅读 · 跳转页码与书签',
+          currentPage: readerPageIndex + 1,
+          totalPages: readerTotalPages,
+          bookmarks: ensureBookmarksArr(docObj),
+          onJump: (pIdx) => goToReaderPage(pIdx, true),
+          onToggleCurrent: toggleReaderBookmark,
+          onDeleteBookmark: (bm) => {
+            docObj.bookmarks = ensureBookmarksArr(docObj).filter((x) => x !== bm);
+            saveState();
+            goToReaderPage(readerPageIndex, false);
+          }
+        });
+      };
+      document.getElementById('readerPageJumpBtn').addEventListener('click', openReaderBmModal);
+      document.getElementById('readerBookmarkListBtn').addEventListener('click', openReaderBmModal);
+
+      const handleReaderPrev = () => {
+        if (readerPageIndex > 0) goToReaderPage(readerPageIndex - 1, true);
+        else if (!currentReaderIsDraft) {
+          const idx = state.docs.findIndex((d) => d.id === currentReaderDocId);
+          if (idx > 0) openReader(state.docs[idx - 1].id);
+        }
+      };
+      const handleReaderNext = () => {
+        if (readerPageIndex < readerTotalPages - 1) goToReaderPage(readerPageIndex + 1, true);
+        else if (!currentReaderIsDraft) {
+          const idx = state.docs.findIndex((d) => d.id === currentReaderDocId);
+          if (idx >= 0 && idx < state.docs.length - 1) openReader(state.docs[idx + 1].id);
+        }
+      };
+      document.getElementById('readerPagedPrevBtn').addEventListener('click', handleReaderPrev);
+      document.getElementById('readerPagedNextBtn').addEventListener('click', handleReaderNext);
+      document.getElementById('readerTapPrev').addEventListener('click', handleReaderPrev);
+      document.getElementById('readerTapNext').addEventListener('click', handleReaderNext);
+
+      // Mobile touch swipe for reader page turning
+      let rSwipeX = 0;
+      const rvp = document.getElementById('readerPagedViewport');
+      if (rvp) {
+        rvp.addEventListener('touchstart', (e) => { if (e.touches.length === 1) rSwipeX = e.touches[0].clientX; }, { passive: true });
+        rvp.addEventListener('touchend', (e) => {
+          if (e.changedTouches.length !== 1 || !rSwipeX) return;
+          const dx = e.changedTouches[0].clientX - rSwipeX;
+          rSwipeX = 0;
+          if (dx < -45) handleReaderNext();
+          else if (dx > 45) handleReaderPrev();
+        }, { passive: true });
+      }
+      // Keyboard arrows in reader & resize re-pagination
+      document.addEventListener('keydown', (e) => {
+        if (document.getElementById('readerOverlay').classList.contains('hidden')) return;
+        if (getLocalReaderMode() !== 'page') return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); handleReaderNext(); }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); handleReaderPrev(); }
+      });
+      let resizePageTimer = null;
+      window.addEventListener('resize', () => {
+        if (resizePageTimer) clearTimeout(resizePageTimer);
+        resizePageTimer = setTimeout(() => {
+          if (!document.getElementById('readerOverlay').classList.contains('hidden') && getLocalReaderMode() === 'page') {
+            layoutReaderPages(readerTotalPages > 1 ? readerPageIndex / (readerTotalPages - 1) : 0);
+          }
+          if (state.activeTab === 'desk') syncDeskPagination(deskPageIndex, false);
+        }, 160);
+      });
       document.getElementById('readerToDeskBtn').addEventListener('click', () => {
         document.getElementById('readerOverlay').classList.add('hidden');
         if (!currentReaderIsDraft && currentReaderDocId) loadDocIntoDesk(currentReaderDocId);
