@@ -2730,6 +2730,122 @@
       };
     }
 
+    // ==================== GITHUB SECRET GIST CLOUD SYNC ====================
+    const GIST_TOKEN_KEY = 'NovelToolbox_GistToken_v1';
+    const GIST_ID_KEY = 'NovelToolbox_GistId_v1';
+    const GIST_FILENAME = 'novel_toolbox_private_sync.json';
+
+    function getGistToken() {
+      try { return localStorage.getItem(GIST_TOKEN_KEY) || ''; } catch (e) { return ''; }
+    }
+    function setGistToken(val) {
+      try {
+        if (val) localStorage.setItem(GIST_TOKEN_KEY, val.trim());
+        else localStorage.removeItem(GIST_TOKEN_KEY);
+      } catch (e) {}
+    }
+    function getGistId() {
+      try { return localStorage.getItem(GIST_ID_KEY) || ''; } catch (e) { return ''; }
+    }
+    function setGistId(val) {
+      try {
+        if (val) localStorage.setItem(GIST_ID_KEY, val.trim());
+        else localStorage.removeItem(GIST_ID_KEY);
+      } catch (e) {}
+    }
+
+    async function findExistingToolboxGist(token) {
+      const res = await fetch('https://api.github.com/gists?per_page=50', {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json'
+        }
+      });
+      if (!res.ok) {
+        if (res.status === 401) throw new Error('Token 无效或已过期，请检查是否勾选了 gist 权限');
+        throw new Error(`查询 Gist 失败 (${res.status})`);
+      }
+      const list = await res.json();
+      if (!Array.isArray(list)) return null;
+      return list.find((g) => g && g.files && g.files[GIST_FILENAME]) || null;
+    }
+
+    async function pushToGist(token) {
+      const cleanToken = (token || '').trim();
+      if (!cleanToken) throw new Error('请先填写你的 GitHub Token');
+      setGistToken(cleanToken);
+      let gistId = getGistId();
+      if (!gistId) {
+        const found = await findExistingToolboxGist(cleanToken);
+        if (found) gistId = found.id;
+      }
+      const contentStr = JSON.stringify(state, null, 2);
+      const body = {
+        description: '便携创作收纳箱 · 私有云端同步（请勿公开）',
+        public: false,
+        files: {
+          [GIST_FILENAME]: { content: contentStr }
+        }
+      };
+      const url = gistId ? `https://api.github.com/gists/${encodeURIComponent(gistId)}` : 'https://api.github.com/gists';
+      const res = await fetch(url, {
+        method: gistId ? 'PATCH' : 'POST',
+        headers: {
+          Authorization: `Bearer ${cleanToken}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) {
+        if (res.status === 401) throw new Error('Token 无效或缺少 gist 权限');
+        throw new Error(`上传云端失败 (${res.status})`);
+      }
+      const info = await res.json();
+      if (info && info.id) setGistId(info.id);
+      state.lastExportedAt = Date.now();
+      saveState(true);
+      return info;
+    }
+
+    async function pullFromGist(token) {
+      const cleanToken = (token || '').trim();
+      if (!cleanToken) throw new Error('请先填写你的 GitHub Token');
+      setGistToken(cleanToken);
+      let gistId = getGistId();
+      let gistData = null;
+      if (gistId) {
+        const r = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
+          headers: { Authorization: `Bearer ${cleanToken}`, Accept: 'application/vnd.github+json' }
+        });
+        if (r.ok) gistData = await r.json();
+      }
+      if (!gistData) {
+        const found = await findExistingToolboxGist(cleanToken);
+        if (!found) throw new Error('云端还没找到同步存档，请先在有数据的设备上点一次“上传云端”');
+        gistId = found.id;
+        setGistId(gistId);
+        const r2 = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
+          headers: { Authorization: `Bearer ${cleanToken}`, Accept: 'application/vnd.github+json' }
+        });
+        if (!r2.ok) throw new Error(`读取云端存档失败 (${r2.status})`);
+        gistData = await r2.json();
+      }
+      const fileObj = gistData && gistData.files && gistData.files[GIST_FILENAME];
+      if (!fileObj) throw new Error('云端存档缺少数据文件');
+      let rawText = fileObj.content || '';
+      if (fileObj.truncated && fileObj.raw_url) {
+        const rRaw = await fetch(fileObj.raw_url, { headers: { Authorization: `Bearer ${cleanToken}` } });
+        rawText = await rRaw.text();
+      }
+      const remote = JSON.parse(rawText);
+      if (!remote || !Array.isArray(remote.baskets)) throw new Error('云端存档格式无效');
+      await createSnapshot('从 GitHub 拉取前备份');
+      state = Object.assign(createSeedState(), remote);
+      saveState(true);
+      return gistData;
+    }
+
     // ==================== CLIPBOARD SYNC CODE MERGE ====================
     function mergeIncomingState(incoming) {
       let added = 0;
@@ -2796,6 +2912,36 @@
               </label>
             </div>
           </div>
+          <!-- GitHub Private Gist Cloud Sync -->
+          <div class="p-3.5 rounded-xl bg-linen/80 border border-[#4f7a5a]/35 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-bold text-[#2b5239] flex items-center gap-1.5">
+                <i data-lucide="cloud" class="w-4 h-4"></i><span>GitHub 私有云同步（仅自己可见 · 电脑↔手机）</span>
+              </div>
+              <span id="gistStatusText" class="text-[10px] text-inkmuted">${getGistToken() ? '已填 Token' : '未配置'}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input id="gistTokenInput" type="password" value="${esc(getGistToken())}" placeholder="粘贴你的 GitHub Token（ghp_...）" class="flex-1 min-w-0 px-3 py-1.5 rounded-lg border border-wood/20 bg-paper text-[11px] font-mono" />
+              <button id="gistToggleEyeBtn" type="button" class="px-2 py-1.5 rounded-lg border border-wood/20 bg-paper text-[11px] text-inkmuted hover:text-ink shrink-0">显示</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="gistPushBtn" class="px-3 py-2 rounded-lg bg-[#2b5239] text-paper text-xs font-medium hover:opacity-90 flex items-center justify-center gap-1">
+                <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i><span>上传云端</span>
+              </button>
+              <button id="gistPullBtn" class="px-3 py-2 rounded-lg border border-[#2b5239]/35 bg-paper text-[#2b5239] text-xs font-medium hover:bg-[#2b5239]/10 flex items-center justify-center gap-1">
+                <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i><span>拉取最新</span>
+              </button>
+            </div>
+            <details class="text-[11px] text-inkmuted">
+              <summary class="cursor-pointer hover:text-ink font-medium">查看 3 步获取免费 Token（仅存本机，绝不随导出泄露）</summary>
+              <ol class="list-decimal pl-4 mt-1.5 space-y-1 leading-relaxed">
+                <li>打开 GitHub → 点右上角头像 → <b>Settings</b> → 左侧最底部 <b>Developer settings</b>。</li>
+                <li>选 <b>Personal access tokens</b> → <b>Tokens (classic)</b> → <b>Generate new token (classic)</b>。</li>
+                <li>有效期选 <b>No expiration</b>（或自选），下面权限<b>只勾选 <code>gist</code> 一项</b> → 生成后复制那串 <code>ghp_...</code> 粘到上面。</li>
+              </ol>
+            </details>
+          </div>
+
           <!-- Instant Clipboard Sync Code (Zero Config, No File Hunting) -->
           <div class="p-3.5 rounded-xl bg-linen/70 border border-brass/30 space-y-2">
             <div class="text-xs font-bold text-wood flex items-center gap-1.5">
@@ -2827,6 +2973,41 @@
         `,
         footerHtml: `<button onclick="closeModal()" class="px-3.5 py-1.5 rounded-lg text-xs border border-wood/20 hover:bg-linen">关闭</button>`
       });
+
+      // GitHub Secret Gist handlers
+      const gistInput = document.getElementById('gistTokenInput');
+      gistInput.addEventListener('input', () => {
+        setGistToken(gistInput.value);
+        document.getElementById('gistStatusText').textContent = gistInput.value.trim() ? '已填 Token' : '未配置';
+      });
+      document.getElementById('gistToggleEyeBtn').onclick = (e) => {
+        const isPwd = gistInput.type === 'password';
+        gistInput.type = isPwd ? 'text' : 'password';
+        e.currentTarget.textContent = isPwd ? '隐藏' : '显示';
+      };
+      document.getElementById('gistPushBtn').onclick = async () => {
+        const tk = gistInput.value.trim();
+        try {
+          showToast('正在上传到 GitHub 私有云…');
+          await pushToGist(tk);
+          showToast('已同步上传到 GitHub 私有云', 'success');
+          openBackupModal();
+        } catch (err) {
+          showToast(err && err.message ? err.message : '上传失败', 'error');
+        }
+      };
+      document.getElementById('gistPullBtn').onclick = async () => {
+        const tk = gistInput.value.trim();
+        try {
+          showToast('正在从 GitHub 私有云拉取…');
+          await pullFromGist(tk);
+          closeModal();
+          switchTab(state.activeTab || 'tools');
+          showToast('已同步最新云端数据', 'success');
+        } catch (err) {
+          showToast(err && err.message ? err.message : '拉取失败', 'error');
+        }
+      };
 
       // Clipboard sync code handlers
       document.getElementById('clipCopyCodeBtn').onclick = async () => {
