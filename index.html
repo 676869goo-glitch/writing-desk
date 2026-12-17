@@ -803,7 +803,7 @@
 
   <!-- ==================== MODALS & DRAWERS ==================== -->
   <!-- Generic Modal Backdrop -->
-  <div id="modalBackdrop" class="fixed inset-0 z-40 hidden bg-ink/45 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5">
+  <div id="modalBackdrop" class="fixed inset-0 z-[55] hidden bg-ink/45 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5">
     <div id="modalCard" class="bg-paper rounded-2xl border border-wood/20 shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden fade-in">
       <div class="px-5 py-3.5 border-b border-wood/10 bg-linen/70 flex items-center justify-between shrink-0">
         <h3 id="modalTitle" class="font-serif font-bold text-base text-ink"></h3>
@@ -2478,11 +2478,15 @@
       const num = document.getElementById('jumpPageInput');
       range.addEventListener('input', () => { num.value = range.value; });
       num.addEventListener('input', () => { range.value = Math.max(1, Math.min(totalPages, Number(num.value) || 1)); });
-      document.getElementById('jumpPageGoBtn').onclick = () => {
+      const doJump = () => {
         const target = Math.max(1, Math.min(totalPages, Number(num.value) || 1));
         closeModal();
         onJump(target - 1);
       };
+      document.getElementById('jumpPageGoBtn').onclick = doJump;
+      num.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); doJump(); }
+      });
       document.getElementById('modalToggleCurBmBtn').onclick = () => {
         onToggleCurrent();
         closeModal();
@@ -4138,6 +4142,7 @@
       // Keyboard arrows in reader & resize re-pagination
       document.addEventListener('keydown', (e) => {
         if (document.getElementById('readerOverlay').classList.contains('hidden')) return;
+        if (!document.getElementById('modalBackdrop').classList.contains('hidden')) return;
         if (getLocalReaderMode() !== 'page') return;
         if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); handleReaderNext(); }
         else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); handleReaderPrev(); }
