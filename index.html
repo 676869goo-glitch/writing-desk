@@ -1,0 +1,3416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>便携创作收纳箱</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="创作收纳箱" />
+  <meta name="theme-color" content="#261b14" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23182923'/%3E%3Crect x='14' y='14' width='152' height='152' rx='26' fill='none' stroke='%23c49a58' stroke-width='4' stroke-opacity='0.75'/%3E%3Crect x='46' y='44' width='88' height='92' rx='8' fill='%23f6eedc'/%3E%3Crect x='46' y='44' width='14' height='92' rx='4' fill='%235c4332'/%3E%3Cline x1='74' y1='72' x2='118' y2='72' stroke='%235c4332' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='74' y1='90' x2='118' y2='90' stroke='%238c6d46' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='74' y1='108' x2='102' y2='108' stroke='%23b38b4d' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23182923'/%3E%3Crect x='14' y='14' width='152' height='152' rx='26' fill='none' stroke='%23c49a58' stroke-width='4' stroke-opacity='0.75'/%3E%3Crect x='46' y='44' width='88' height='92' rx='8' fill='%23f6eedc'/%3E%3Crect x='46' y='44' width='14' height='92' rx='4' fill='%235c4332'/%3E%3Cline x1='74' y1='72' x2='118' y2='72' stroke='%235c4332' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='74' y1='90' x2='118' y2='90' stroke='%238c6d46' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='74' y1='108' x2='102' y2='108' stroke='%23b38b4d' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            linen: '#f6f1e7',
+            paper: '#fffdf8',
+            parchment: '#efe5d1',
+            ink: '#2c241d',
+            inkmuted: '#6b5c4d',
+            wood: '#5c4332',
+            woodlight: '#7c5c43',
+            brass: '#b38b4d',
+            real: '#48687a',
+            hybrid: '#8c6d46',
+            fantasy: '#6b4c7a',
+            secret: '#7a2e2e'
+          },
+          fontFamily: {
+            serif: ['"Noto Serif SC"', '"Songti SC"', '"STSong"', '"Source Han Serif SC"', 'Georgia', 'serif'],
+            sans: ['"Inter"', '"PingFang SC"', '"Hiragino Sans GB"', '"Microsoft YaHei"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #182923;
+      color: #2c241d;
+      font-family: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    /* Deep British banker's green leather desk blotter + warm desk lamp glow */
+    .paper-texture {
+      background-color: #182923;
+      background-image:
+        radial-gradient(ellipse 900px 560px at 88% -8%, rgba(235, 193, 112, 0.18), transparent 65%),
+        radial-gradient(ellipse 700px 500px at 8% 108%, rgba(10, 18, 15, 0.55), transparent 65%),
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.012) 0px, rgba(255, 255, 255, 0.012) 1px, transparent 1px, transparent 4px),
+        repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.04) 0px, rgba(0, 0, 0, 0.04) 1px, transparent 1px, transparent 4px),
+        linear-gradient(160deg, #213830 0%, #182923 50%, #12201b 100%);
+      background-attachment: fixed;
+    }
+    /* Walnut top bar with inlaid brass edge */
+    .walnut-header {
+      background: linear-gradient(180deg, #33241b 0%, #261b14 100%);
+      border-bottom: 1px solid rgba(196, 154, 88, 0.48);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35), inset 0 -1px 0 rgba(255, 232, 186, 0.08);
+    }
+    /* Ensure headings sitting directly on dark green blotter read crisply */
+    main > section > div > h2,
+    main > section > div > div > h2 {
+      color: #f4ead6 !important;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+    main > section > div > p,
+    main > section > div > div > p {
+      color: #c2cec6 !important;
+    }
+    /* Grounded physical paper shadows on dark leather */
+    .desk-editor:empty::before {
+      content: attr(data-placeholder);
+      color: rgba(107, 92, 77, 0.45);
+      pointer-events: none;
+    }
+    .desk-editor b, .desk-editor strong { font-weight: 700; }
+    .desk-editor i, .desk-editor em { font-style: italic; }
+    .desk-editor u { text-decoration: underline; text-underline-offset: 3px; }
+    .desk-editor s, .desk-editor strike, .desk-editor del { text-decoration: line-through; opacity: 0.78; }
+    .desk-editor p, .desk-editor div { margin: 0 0 0.25em 0; }
+    .desk-paper-sheet {
+      background-color: #fbf6eb;
+      background-image:
+        radial-gradient(rgba(92, 67, 50, 0.03) 1px, transparent 0),
+        linear-gradient(180deg, rgba(255,253,248,0.9), rgba(247,239,224,0.85));
+      background-size: 16px 16px, 100% 100%;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38), 0 2px 6px rgba(0, 0, 0, 0.22), inset 0 0 0 1px rgba(179, 139, 77, 0.2);
+    }
+    .lined-paper {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 31.3px,
+        rgba(124, 92, 67, 0.14) 31.3px,
+        rgba(124, 92, 67, 0.14) 32.3px
+      );
+      line-height: 32.3px !important;
+      background-attachment: local;
+    }
+    /* Subtle brass pushpin on desk-tray cards */
+    .pinned-card {
+      position: relative;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    }
+    .pinned-card::before {
+      content: '';
+      position: absolute;
+      top: 7px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 35%, #f0d090 0%, #b38b4d 55%, #6e5023 100%);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.35);
+      pointer-events: none;
+    }
+    /* Stronger grounded card shadow on leather desk */
+    .card-shadow {
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24), 0 1px 3px rgba(0, 0, 0, 0.16);
+    }
+    .card-shadow:hover {
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32), 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+    /* Polaroid feel for draggable spectrum items */
+    .drag-token {
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28), 0 2px 4px rgba(0, 0, 0, 0.18) !important;
+    }
+    /* Hardcover book spine gold accent */
+    .book-spine-card {
+      box-shadow: inset 6px 0 0 #5c4332, inset 8px 0 0 rgba(196, 154, 88, 0.55), 0 8px 22px rgba(0, 0, 0, 0.28);
+    }
+    /* Gold-inlaid resize handle visible on green blotter */
+    .tray-resizer::after {
+      background: rgba(212, 175, 106, 0.45);
+    }
+    .spectrum-gradient {
+      background: linear-gradient(90deg, #48687a 0%, #6a838c 26%, #9b885e 50%, #9b6d54 74%, #6b4c7a 100%);
+    }
+    .spectrum-bg-soft {
+      background: linear-gradient(90deg, rgba(72,104,122,0.08) 0%, rgba(140,109,70,0.08) 50%, rgba(107,76,122,0.08) 100%);
+    }
+    /* Custom thin scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(92, 67, 50, 0.22); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(92, 67, 50, 0.38); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Range input styling for spectrum slider */
+    input[type="range"].spectrum-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #48687a 0%, #9b885e 50%, #6b4c7a 100%);
+      outline: none;
+    }
+    input[type="range"].spectrum-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fffdf8;
+      border: 3px solid #2c241d;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+      cursor: pointer;
+    }
+    .reader-theme-sepia { background: #f4ecd8; color: #362c22; }
+    .reader-theme-white { background: #ffffff; color: #222222; }
+    .reader-theme-green { background: #e5efd8; color: #273322; }
+    .reader-theme-dark { background: #1c1b19; color: #d8d0c5; }
+    .reader-theme-dark .reader-bar { background: rgba(28, 27, 25, 0.94); border-color: #3a3630; color: #d8d0c5; }
+    .reader-theme-dark .reader-muted { color: #9c9284; }
+    .card-shadow { box-shadow: 0 1px 3px rgba(44,36,29,0.06), 0 1px 2px rgba(44,36,29,0.04); }
+    .card-shadow:hover { box-shadow: 0 4px 12px rgba(44,36,29,0.09); }
+    .desk-shadow { box-shadow: 0 10px 30px rgba(44,36,29,0.08); }
+    .tab-active {
+      background: linear-gradient(180deg, #c9a15f 0%, #a57d3e 100%);
+      color: #1e150e;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 240, 200, 0.45);
+    }
+    .fade-in { animation: fadeIn 0.18s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .dot-pulse { box-shadow: 0 0 0 4px rgba(255,253,248,0.85), 0 2px 8px rgba(44,36,29,0.3); }
+    .spectrum-board-bg {
+      background-color: #f7f0e2;
+      background-image:
+        radial-gradient(rgba(92, 67, 50, 0.07) 1px, transparent 0),
+        linear-gradient(90deg, rgba(72,104,122,0.20) 0%, rgba(106,131,140,0.12) 28%, rgba(179,145,86,0.15) 50%, rgba(155,109,84,0.14) 74%, rgba(107,76,122,0.22) 100%),
+        linear-gradient(180deg, #faf4e8 0%, #f1e6d2 100%);
+      background-size: 18px 18px, 100% 100%, 100% 100%;
+    }
+    .drag-token {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: box-shadow 0.12s ease, transform 0.12s ease;
+    }
+    .drag-token.dragging {
+      z-index: 40 !important;
+      cursor: grabbing !important;
+      transform: translate(-50%, -50%) scale(1.04) !important;
+      box-shadow: 0 14px 32px rgba(44,36,29,0.24) !important;
+    }
+    .tray-resizer {
+      width: 10px;
+      cursor: col-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      user-select: none;
+    }
+    .tray-resizer::after {
+      content: '';
+      width: 3px;
+      height: 52px;
+      border-radius: 999px;
+      background: rgba(92, 67, 50, 0.22);
+      transition: background 0.15s, height 0.15s;
+    }
+    .tray-resizer:hover::after, .tray-resizer.resizing::after {
+      background: #b38b4d;
+      height: 84px;
+    }
+    textarea { resize: vertical; }
+  </style>
+</head>
+<body class="paper-texture min-h-screen flex flex-col">
+
+  <!-- Top App Header -->
+  <header class="sticky top-0 z-30 walnut-header backdrop-blur">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2 min-w-0 shrink-0">
+        <div class="w-8 h-8 rounded-lg bg-brass/20 border border-brass/50 text-[#f3d9a4] flex items-center justify-center shadow-sm">
+          <i data-lucide="briefcase" class="w-4 h-4"></i>
+        </div>
+        <div class="leading-tight hidden sm:block">
+          <div class="font-serif font-bold text-base tracking-wide text-[#f6eedc]">便携创作收纳箱</div>
+          <div class="text-[11px] text-[#c8b89b]">工具篮 · 色谱 · 档案架 · 写字桌 · AI专用</div>
+        </div>
+        <div class="font-serif font-bold text-sm text-[#f6eedc] sm:hidden">收纳箱</div>
+      </div>
+
+      <!-- Primary 4 Tabs -->
+      <nav class="flex items-center gap-1 bg-black/25 p-1 rounded-xl border border-brass/25 overflow-x-auto no-scrollbar" id="mainTabs">
+        <button data-tab="tools" class="tab-btn flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
+          <i data-lucide="inbox" class="w-3.5 h-3.5"></i><span>工具篮</span>
+        </button>
+        <button data-tab="materials" class="tab-btn flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
+          <i data-lucide="palette" class="w-3.5 h-3.5"></i><span>材料色谱</span>
+        </button>
+        <button data-tab="archive" class="tab-btn flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i><span>档案架</span>
+          <span id="archiveCountBadge" class="hidden text-[10px] px-1.5 py-0.2 rounded-full bg-brass/30 text-[#f6e3b8] font-semibold">0</span>
+        </button>
+        <button data-tab="desk" class="tab-btn flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
+          <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i><span>写字桌</span>
+          <span id="deskPinnedBadge" class="hidden text-[10px] px-1.5 rounded-full bg-brass text-paper font-semibold">0</span>
+        </button>
+        <button data-tab="ai" class="tab-btn flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>AI专用</span>
+          <span id="aiEnabledBadge" class="hidden text-[10px] px-1.5 rounded-full bg-[#f0d090]/25 text-[#f6e3b8] font-semibold">0</span>
+        </button>
+      </nav>
+
+      <!-- Utility & Auto-Save Status -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="autoSavePill" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-black/25 border border-brass/25 text-[#d9ccb2] hover:bg-black/40 transition" title="已自动保存到本地浏览器，点击查看快照与备份">
+          <span id="autoSaveDot" class="w-2 h-2 rounded-full bg-[#4f7a5a]"></span>
+          <span id="autoSaveText" class="tabular-nums whitespace-nowrap">已自动保存</span>
+        </button>
+        <button id="openBackupBtn" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#f2e6cf] border border-brass/40 bg-brass/15 hover:bg-brass/25 transition" title="备份 / 快照恢复 / 导入导出">
+          <i data-lucide="archive" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">备份与快照</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6">
+
+    <!-- ==================== TAB 1: 工具篮 ==================== -->
+    <section id="view-tools" class="view-section fade-in hidden">
+      <!-- Baskets Playlist Grid -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div>
+          <h2 class="font-serif text-lg sm:text-xl font-bold text-ink">工具篮分区</h2>
+          <p class="text-[11px] sm:text-xs text-inkmuted">点选大篮子切换世界观区块（类似歌单列表，方便随时盲点）</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="newBasketBtn" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border border-wood/25 bg-paper hover:bg-parchment/70 text-wood transition">
+            <i data-lucide="folder-plus" class="w-4 h-4"></i><span>新建篮子</span>
+          </button>
+          <button id="newToolCardBtn" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-wood text-paper hover:bg-woodlight transition shadow-sm">
+            <i data-lucide="plus" class="w-4 h-4"></i><span>新增工具卡</span>
+          </button>
+        </div>
+      </div>
+      <div id="basketTabs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 mb-5"></div>
+
+      <!-- Current Basket Intro Banner -->
+      <div id="basketBanner" class="mb-4 p-4 rounded-2xl bg-paper border border-wood/15 card-shadow flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 id="basketTitle" class="font-serif text-lg sm:text-xl font-bold text-ink"></h2>
+            <span id="basketCardCount" class="text-[11px] px-2 py-0.5 rounded-full bg-parchment text-wood font-medium"></span>
+            <span id="basketSecretPill" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-secret/10 text-secret font-medium flex items-center gap-1">
+              <i data-lucide="lock" class="w-3 h-3"></i> 默认暗格隔离
+            </span>
+          </div>
+          <p id="basketDesc" class="mt-1 text-xs sm:text-sm text-inkmuted leading-relaxed"></p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="editBasketBtn" class="px-2.5 py-1.5 rounded-lg text-xs text-inkmuted hover:text-ink hover:bg-linen border border-wood/15 transition flex items-center gap-1">
+            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i><span>编辑篮子</span>
+          </button>
+          <button id="deleteBasketBtn" class="px-2.5 py-1.5 rounded-lg text-xs text-secret/80 hover:text-secret hover:bg-secret/10 border border-secret/15 transition" title="删除篮子">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Fixed Category Tags & Search -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="toolTagFilters"></div>
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="relative flex-1 md:w-56">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-inkmuted absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+            <input id="toolSearchInput" type="text" placeholder="搜索设定、人物、法杖…" class="w-full pl-8 pr-3 py-1.5 rounded-lg text-xs sm:text-sm bg-paper border border-wood/20 focus:outline-none focus:border-wood text-ink placeholder:text-inkmuted/60" />
+          </div>
+          <label class="flex items-center gap-1.5 text-xs text-inkmuted bg-paper px-2.5 py-1.5 rounded-lg border border-wood/15 cursor-pointer select-none whitespace-nowrap">
+            <input id="hideSecretToggle" type="checkbox" class="accent-secret w-3.5 h-3.5" />
+            <span>隐藏暗格</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Tool Cards Grid -->
+      <div id="toolCardsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+    </section>
+
+    <!-- ==================== TAB 2: 材料色谱 ==================== -->
+    <section id="view-materials" class="view-section fade-in hidden">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
+        <div>
+          <h2 class="font-serif text-xl font-bold text-ink">材料色谱图</h2>
+          <p class="text-xs sm:text-sm text-inkmuted mt-0.5">从左到右：偏现实质感 → 现实与幻想交融 → 偏幻想灵感。写某场戏时顺着谱子扫一眼即可取用。</p>
+        </div>
+        <button id="newMaterialBtn" class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-wood text-paper hover:bg-woodlight transition shadow-sm self-start sm:self-auto shrink-0">
+          <i data-lucide="plus" class="w-4 h-4"></i><span>添加材料</span>
+        </button>
+      </div>
+
+      <!-- Progressive Spectrum Canvas -->
+      <div class="p-4 sm:p-5 rounded-2xl bg-paper border border-wood/15 card-shadow mb-4">
+        <div class="flex items-center justify-between text-[11px] sm:text-xs font-medium mb-2">
+          <span class="text-real flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-real"></span>0 · 偏现实（史料 / 工业 / 日常）</span>
+          <span class="text-hybrid hidden sm:flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-hybrid"></span>50 · 交融（低魔 / 灰区）</span>
+          <span class="text-fantasy flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-fantasy"></span>100 · 偏幻想（异象 / 奇物）</span>
+        </div>
+
+        <!-- Visual Dot Track -->
+        <div class="relative h-10 flex items-center mb-3 select-none" id="spectrumTrack">
+          <div class="w-full h-3.5 rounded-full spectrum-gradient shadow-inner"></div>
+          <!-- Subtle Zone Dividers -->
+          <div class="absolute left-[33.3%] top-1.5 bottom-1.5 w-px bg-paper/70 pointer-events-none"></div>
+          <div class="absolute left-[66.6%] top-1.5 bottom-1.5 w-px bg-paper/70 pointer-events-none"></div>
+          <!-- Highlighted Focus Window -->
+          <div id="spectrumBandHighlight" class="absolute top-0.5 bottom-0.5 rounded-full border-2 border-ink/70 bg-paper/15 pointer-events-none transition-all duration-200" style="left:0%;width:100%;"></div>
+
+        </div>
+
+        <!-- Quick Band Filter & Type Filter -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="spectrumZoneFilters">
+            <button data-zone="all" class="zone-btn px-3 py-1 rounded-full text-xs font-medium border transition whitespace-nowrap">全谱</button>
+            <button data-zone="real" class="zone-btn px-3 py-1 rounded-full text-xs font-medium border transition whitespace-nowrap">偏现实 (0–33)</button>
+            <button data-zone="hybrid" class="zone-btn px-3 py-1 rounded-full text-xs font-medium border transition whitespace-nowrap">交融 (34–66)</button>
+            <button data-zone="fantasy" class="zone-btn px-3 py-1 rounded-full text-xs font-medium border transition whitespace-nowrap">偏幻想 (67–100)</button>
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="materialTypeFilters">
+            <button data-mtype="all" class="mtype-btn px-2.5 py-1 rounded-lg text-xs border transition whitespace-nowrap">全部类型</button>
+            <button data-mtype="idea" class="mtype-btn px-2.5 py-1 rounded-lg text-xs border transition whitespace-nowrap">小点子</button>
+            <button data-mtype="book" class="mtype-btn px-2.5 py-1 rounded-lg text-xs border transition whitespace-nowrap">书籍参考</button>
+            <button data-mtype="image" class="mtype-btn px-2.5 py-1 rounded-lg text-xs border transition whitespace-nowrap">灵感图片</button>
+            <button data-mtype="music" class="mtype-btn px-2.5 py-1 rounded-lg text-xs border transition whitespace-nowrap">音乐氛围</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Drop Bar (toss a note/photo straight onto the spectrum) -->
+      <div class="mb-3 p-3 rounded-2xl bg-paper border border-wood/15 card-shadow flex flex-col sm:flex-row sm:items-center gap-2">
+        <div class="flex items-center gap-2 flex-1 min-w-0">
+          <select id="quickDropType" class="px-2.5 py-2 rounded-xl text-xs bg-linen border border-wood/15 text-ink shrink-0">
+            <option value="idea">小点子</option>
+            <option value="book">书籍</option>
+            <option value="music">音乐</option>
+            <option value="image">图片</option>
+          </select>
+          <input id="quickDropInput" type="text" placeholder="输入点子，或粘贴歌曲分享文本/链接，回车丢进桌面…" class="flex-1 min-w-0 px-3 py-2 rounded-xl text-xs sm:text-sm bg-linen/60 border border-wood/15 focus:outline-none focus:border-wood text-ink placeholder:text-inkmuted/60" />
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <label class="px-3 py-2 rounded-xl text-xs font-medium border border-wood/20 bg-paper hover:bg-parchment/70 text-wood cursor-pointer flex items-center gap-1 transition">
+            <i data-lucide="image-plus" class="w-3.5 h-3.5"></i><span>丢图片</span>
+            <input id="quickDropImgInput" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="quickDropAddBtn" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-ink text-paper hover:opacity-90 transition">丢进去</button>
+          <button id="toggleMatViewBtn" class="px-3 py-2 rounded-xl text-xs font-medium border border-wood/20 bg-linen text-wood hover:bg-parchment/70 transition flex items-center gap-1" title="切换拖拽桌面 / 列表视图">
+            <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i><span id="toggleMatViewLabel">列表</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Draggable Freeform Spectrum Board / List View -->
+      <div id="materialsContainer"></div>
+    </section>
+
+    <!-- ==================== TAB 3: 档案架 ==================== -->
+    <section id="view-archive" class="view-section fade-in hidden">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
+        <div>
+          <h2 class="font-serif text-xl font-bold text-ink">档案架</h2>
+          <p class="text-xs sm:text-sm text-inkmuted mt-0.5">存放已完成或连载中的作品与章节，点开即进入沉浸式小说阅读模式。</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <label class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-wood/25 bg-paper hover:bg-parchment/70 text-wood cursor-pointer transition" title="支持 .pdf、.docx、.epub、.txt、.md、.html（可多选）">
+            <i data-lucide="upload" class="w-4 h-4"></i><span>导入文稿/电子书</span>
+            <input id="importDocInput" type="file" accept=".txt,.md,.markdown,.docx,.doc,.epub,.pdf,.html,.htm" multiple class="hidden" />
+          </label>
+          <button id="archiveNewDocBtn" class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-wood text-paper hover:bg-woodlight transition shadow-sm">
+            <i data-lucide="file-plus-2" class="w-4 h-4"></i><span>新建篇章</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Archive Filter Bar (shown when docs exist) -->
+      <div id="archiveFilterBar" class="hidden flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="archiveSeriesFilters"></div>
+        <div class="relative sm:w-56">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-inkmuted absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+          <input id="archiveSearchInput" type="text" placeholder="搜索书名或章节标题…" class="w-full pl-8 pr-3 py-1.5 rounded-lg text-xs sm:text-sm bg-paper border border-wood/20 focus:outline-none focus:border-wood" />
+        </div>
+      </div>
+
+      <!-- Shelf Grid or Empty State -->
+      <div id="archiveContainer"></div>
+    </section>
+
+    <!-- ==================== TAB 4: 写字桌 ==================== -->
+    <section id="view-desk" class="view-section fade-in hidden">
+      <div class="flex flex-col lg:flex-row gap-4 items-start">
+        <!-- Main Writing Surface -->
+        <div class="flex-1 w-full desk-paper-sheet rounded-2xl border border-brass/30 flex flex-col overflow-hidden">
+          <!-- Desk Top Bar -->
+          <div class="px-3 sm:px-5 py-3 border-b border-wood/10 bg-linen/60 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <select id="deskDocSelector" class="max-w-[200px] sm:max-w-[240px] px-2.5 py-1.5 rounded-lg text-xs sm:text-sm bg-paper border border-wood/20 text-ink focus:outline-none focus:border-wood"></select>
+              <button id="deskNewBlankBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-wood/20 bg-paper hover:bg-parchment/70 text-wood transition flex items-center gap-1">
+                <i data-lucide="file-plus" class="w-3.5 h-3.5"></i><span>新空白稿</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button id="deskReadModeBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-wood/20 bg-paper hover:bg-parchment/70 text-ink transition flex items-center gap-1">
+                <i data-lucide="book-open" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">沉浸阅读</span>
+              </button>
+              <button id="deskSaveToArchiveBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-wood text-paper hover:bg-woodlight transition flex items-center gap-1">
+                <i data-lucide="save" class="w-3.5 h-3.5"></i><span>存入档案架</span>
+              </button>
+              <button id="openGeminiModalBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-brass text-paper hover:opacity-90 transition flex items-center gap-1 shadow-sm">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>打包给 Gemini</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Title & Series Row -->
+          <div class="px-4 sm:px-8 pt-5 pb-2 flex flex-col sm:flex-row sm:items-center gap-2 border-b border-wood/8">
+            <input id="deskTitleInput" type="text" placeholder="在这里写下章节标题…" class="flex-1 font-serif text-xl sm:text-2xl font-bold bg-transparent focus:outline-none text-ink placeholder:text-inkmuted/40" />
+            <input id="deskSeriesInput" type="text" placeholder="所属作品/系列（可选）" class="sm:w-44 text-xs px-2.5 py-1 rounded-lg bg-linen/70 border border-wood/15 focus:outline-none focus:border-wood text-inkmuted" />
+          </div>
+
+          <!-- Rich Formatting Toolbar -->
+          <div class="px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-inkmuted border-b border-wood/10 bg-[#faf4e8]/90">
+            <div class="flex items-center gap-1 flex-wrap">
+              <!-- Text styles -->
+              <button type="button" data-cmd="bold" class="desk-cmd-btn px-2 py-1 rounded hover:bg-parchment border border-wood/15 text-ink font-bold" title="加粗 (Ctrl+B)">B</button>
+              <button type="button" data-cmd="italic" class="desk-cmd-btn px-2 py-1 rounded hover:bg-parchment border border-wood/15 text-ink italic font-serif" title="斜体 (Ctrl+I)">I</button>
+              <button type="button" data-cmd="underline" class="desk-cmd-btn px-2 py-1 rounded hover:bg-parchment border border-wood/15 text-ink underline" title="下划线 (Ctrl+U)">U</button>
+              <button type="button" data-cmd="strikeThrough" class="desk-cmd-btn px-2 py-1 rounded hover:bg-parchment border border-wood/15 text-ink line-through" title="删除线">S</button>
+              <span class="w-px h-4 bg-wood/20 mx-0.5"></span>
+              <!-- Alignment -->
+              <button type="button" data-cmd="justifyLeft" class="desk-cmd-btn p-1 rounded hover:bg-parchment border border-wood/15 text-ink" title="左对齐"><i data-lucide="align-left" class="w-3.5 h-3.5"></i></button>
+              <button type="button" data-cmd="justifyCenter" class="desk-cmd-btn p-1 rounded hover:bg-parchment border border-wood/15 text-ink" title="居中对齐"><i data-lucide="align-center" class="w-3.5 h-3.5"></i></button>
+              <button type="button" data-cmd="justifyRight" class="desk-cmd-btn p-1 rounded hover:bg-parchment border border-wood/15 text-ink" title="右对齐"><i data-lucide="align-right" class="w-3.5 h-3.5"></i></button>
+              <span class="w-px h-4 bg-wood/20 mx-0.5"></span>
+              <!-- Font size -->
+              <button type="button" id="deskFontMinusBtn" class="px-1.5 py-1 rounded hover:bg-parchment border border-wood/15 text-ink" title="缩小字号">A-</button>
+              <span id="deskFontSizeLabel" class="w-6 text-center tabular-nums text-wood font-medium">17</span>
+              <button type="button" id="deskFontPlusBtn" class="px-1.5 py-1 rounded hover:bg-parchment border border-wood/15 text-ink" title="放大字号">A+</button>
+              <span class="w-px h-4 bg-wood/20 mx-0.5"></span>
+              <!-- Line height -->
+              <select id="deskLineHeightSel" class="px-1.5 py-1 rounded border border-wood/15 bg-paper text-ink text-[11px]" title="行间距">
+                <option value="1.6">行距 紧</option>
+                <option value="1.9" selected>行距 中</option>
+                <option value="2.25">行距 松</option>
+                <option value="2.6">行距 特宽</option>
+              </select>
+              <span class="w-px h-4 bg-wood/20 mx-0.5"></span>
+              <!-- Quick punctuation & helpers -->
+              <button type="button" data-insert="“”" class="desk-insert-btn px-1.5 py-1 rounded hover:bg-parchment border border-wood/10 text-ink">“”</button>
+              <button type="button" data-insert="「」" class="desk-insert-btn px-1.5 py-1 rounded hover:bg-parchment border border-wood/10 text-ink">「」</button>
+              <button type="button" data-insert="……" class="desk-insert-btn px-1.5 py-1 rounded hover:bg-parchment border border-wood/10 text-ink">……</button>
+              <button type="button" data-insert="　　" class="desk-insert-btn px-1.5 py-1 rounded hover:bg-parchment border border-wood/10 text-ink">缩进</button>
+              <button type="button" data-insert="&#10;&#10;***&#10;&#10;" class="desk-insert-btn px-1.5 py-1 rounded hover:bg-parchment border border-wood/10 text-ink">分节</button>
+              <button type="button" id="deskLinedToggleBtn" class="px-2 py-1 rounded hover:bg-parchment border border-wood/15 text-wood">横格线</button>
+              <button type="button" id="deskExportTxtBtn" class="px-2 py-1 rounded hover:bg-parchment border border-wood/15 text-wood">.txt</button>
+              <button type="button" id="deskExportMdBtn" class="px-2 py-1 rounded hover:bg-parchment border border-wood/15 text-wood">.md</button>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 ml-auto">
+              <span id="deskSaveStatus" class="text-inkmuted/80">草稿已就绪</span>
+              <span id="deskWordCount" class="font-medium text-wood tabular-nums">0 字</span>
+            </div>
+          </div>
+
+          <!-- Rich-Text Editor Surface -->
+          <div class="p-4 sm:px-8 sm:py-6 flex-1 overflow-y-auto">
+            <div id="deskBodyInput" contenteditable="true" spellcheck="false" data-placeholder="开始写作，或先在右侧桌边托盘抽几张工具卡与灵感摆在手边……" class="desk-editor w-full min-h-[52vh] lg:min-h-[62vh] bg-transparent font-serif text-ink focus:outline-none break-words" style="font-size:17px;line-height:1.9;"></div>
+          </div>
+        </div>
+
+        <!-- Draggable Resize Handle (Desktop) -->
+        <div id="deskTrayResizer" class="hidden lg:flex tray-resizer shrink-0 self-stretch min-h-[300px]" title="按住左右拖动调整桌边托盘宽度"></div>
+
+        <!-- Desk Edge Tray (Desktop Sidebar, Resizable) -->
+        <aside id="deskTrayAside" class="hidden lg:flex shrink-0 flex-col bg-paper rounded-2xl border border-wood/15 card-shadow overflow-hidden sticky top-[72px] max-h-[calc(100vh-96px)]" style="width: 390px;">
+          <div class="px-3.5 py-2.5 border-b border-wood/10 bg-linen/70 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 font-serif font-bold text-sm text-ink">
+              <i data-lucide="pin" class="w-4 h-4 text-brass"></i>
+              <span>桌边托盘</span>
+              <span id="trayCountDesktop" class="text-[11px] px-1.5 rounded-full bg-wood/10 text-wood font-sans font-medium">0</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <button id="trayFontMinusBtn" class="px-2 py-1 rounded-lg text-[11px] font-medium border border-wood/20 bg-paper hover:bg-parchment/70 text-ink" title="缩小托盘字号">A-</button>
+              <span id="trayFontSizeLabel" class="text-[11px] text-inkmuted w-6 text-center tabular-nums">14</span>
+              <button id="trayFontPlusBtn" class="px-2 py-1 rounded-lg text-[11px] font-medium border border-wood/20 bg-paper hover:bg-parchment/70 text-ink" title="放大托盘字号">A+</button>
+              <button id="trayWidthToggleBtn" class="px-2 py-1 rounded-lg text-[11px] font-medium border border-wood/20 bg-paper hover:bg-parchment/70 text-wood ml-0.5" title="快速切换宽/窄">加宽</button>
+              <button id="openPickerDesktopBtn" class="text-xs px-2.5 py-1 rounded-lg bg-wood text-paper hover:bg-woodlight transition ml-0.5">+ 抽卡</button>
+              <button id="clearTrayDesktopBtn" class="text-xs p-1 rounded-lg text-inkmuted hover:text-secret hover:bg-secret/10 transition" title="清空桌边">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+          <div id="deskTrayListDesktop" class="p-3.5 overflow-y-auto flex-1 space-y-3"></div>
+        </aside>
+      </div>
+
+      <!-- Mobile Floating Tray Button -->
+      <button id="mobileTrayFab" class="lg:hidden fixed bottom-5 right-4 z-30 flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-wood text-paper shadow-lg text-xs font-medium border border-paper/20">
+        <i data-lucide="pin" class="w-4 h-4 text-brass"></i>
+        <span>桌边工具 (<span id="trayCountMobile">0</span>)</span>
+      </button>
+    </section>
+
+    <!-- ==================== TAB 5: AI专用 ==================== -->
+    <section id="view-ai" class="view-section fade-in hidden">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
+        <div>
+          <h2 class="font-serif text-xl font-bold text-ink flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-5 h-5 text-brass"></i>
+            <span>AI 专用指令栏</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-inkmuted mt-0.5">把所有“写给 AI 看”的铁律、文风锚点、视角约束与任务模板集中放这里。日常写小说不用翻它；点开开关的卡片会在写字桌「打包给 Gemini」时自动带上。</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0 flex-wrap">
+          <button id="aiCopyEnabledBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border border-brass/50 bg-brass/10 text-wood hover:bg-brass/20 transition flex items-center gap-1.5">
+            <i data-lucide="copy" class="w-4 h-4"></i><span>一键复制已启用</span>
+          </button>
+          <button id="aiNewCardBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-wood text-paper hover:bg-woodlight transition shadow-sm flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i><span>新增 AI 指令</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Category filters + search -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="aiTagFilters"></div>
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="relative flex-1 md:w-56">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-inkmuted absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+            <input id="aiSearchInput" type="text" placeholder="搜索 AI 指令或模板…" class="w-full pl-8 pr-3 py-1.5 rounded-lg text-xs sm:text-sm bg-paper border border-wood/20 focus:outline-none focus:border-wood text-ink" />
+          </div>
+          <button id="aiToggleAllBtn" class="px-2.5 py-1.5 rounded-lg text-xs border border-wood/20 bg-paper hover:bg-parchment/70 text-inkmuted whitespace-nowrap">全部启用/停用</button>
+        </div>
+      </div>
+
+      <!-- Compact Notice about Secrets -->
+      <div class="mb-4 px-4 py-2.5 rounded-xl bg-paper/95 border border-brass/30 card-shadow flex flex-wrap items-center justify-between gap-2 text-xs text-inkmuted">
+        <span>提示：世界观设定卡（如人物、器物、事件）仍在<b>工具篮</b>中；这里的卡片专管 AI 的文风、节奏与防跑偏约束。</span>
+        <span id="aiSummaryCount" class="font-medium text-wood tabular-nums"></span>
+      </div>
+
+      <!-- AI Cards Grid -->
+      <div id="aiCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== IMMERSIVE NOVEL READER OVERLAY ==================== -->
+  <div id="readerOverlay" class="fixed inset-0 z-50 hidden flex flex-col reader-theme-sepia transition-colors duration-200">
+    <!-- Top Reader Bar -->
+    <div class="reader-bar shrink-0 border-b border-black/10 bg-white/80 backdrop-blur px-3 sm:px-6 h-13 py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="closeReaderBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-current/20 hover:bg-black/5 flex items-center gap-1 shrink-0">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i><span>返回</span>
+        </button>
+        <div class="min-w-0">
+          <div id="readerHeaderTitle" class="font-serif font-bold text-sm truncate"></div>
+          <div id="readerHeaderMeta" class="text-[11px] reader-muted opacity-75 truncate"></div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="readerToDeskBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-current/20 hover:bg-black/5 flex items-center gap-1">
+          <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">拿去编辑</span>
+        </button>
+        <button id="readerSettingsToggleBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-current/20 hover:bg-black/5 flex items-center gap-1">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">排版</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Reader Settings Panel -->
+    <div id="readerSettingsPanel" class="hidden reader-bar border-b border-black/10 bg-white/95 backdrop-blur px-4 sm:px-6 py-3">
+      <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-1.5">
+          <span class="opacity-70 mr-1">纸色</span>
+          <button data-rtheme="sepia" class="rtheme-btn w-7 h-7 rounded-full border-2 border-wood/40 bg-[#f4ecd8]" title="羊皮纸"></button>
+          <button data-rtheme="white" class="rtheme-btn w-7 h-7 rounded-full border-2 border-gray-300 bg-white" title="素白"></button>
+          <button data-rtheme="green" class="rtheme-btn w-7 h-7 rounded-full border-2 border-green-700/30 bg-[#e5efd8]" title="护眼绿"></button>
+          <button data-rtheme="dark" class="rtheme-btn w-7 h-7 rounded-full border-2 border-gray-600 bg-[#1c1b19]" title="夜间"></button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="opacity-70">字号</span>
+          <button id="rFontMinus" class="px-2.5 py-1 rounded border border-current/20 hover:bg-black/5">A-</button>
+          <span id="rFontSizeVal" class="w-8 text-center tabular-nums">18</span>
+          <button id="rFontPlus" class="px-2.5 py-1 rounded border border-current/20 hover:bg-black/5">A+</button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="opacity-70">字体</span>
+          <button id="rFontFamilyToggle" class="px-2.5 py-1 rounded border border-current/20 hover:bg-black/5">宋体衬线</button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="opacity-70">行距</span>
+          <button data-rline="1.65" class="rline-btn px-2 py-1 rounded border border-current/20">紧</button>
+          <button data-rline="1.95" class="rline-btn px-2 py-1 rounded border border-current/20">中</button>
+          <button data-rline="2.25" class="rline-btn px-2 py-1 rounded border border-current/20">松</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scrollable Reading Body -->
+    <div id="readerScrollArea" class="flex-1 overflow-y-auto px-5 sm:px-8 py-8 sm:py-12">
+      <article class="max-w-2xl mx-auto">
+        <h1 id="readerBodyTitle" class="font-serif text-2xl sm:text-3xl font-bold mb-2 leading-snug"></h1>
+        <div id="readerBodyMeta" class="text-xs opacity-60 mb-8 pb-4 border-b border-current/15"></div>
+        <div id="readerBodyContent" class="whitespace-pre-wrap break-words"></div>
+        <div class="mt-14 pt-6 border-t border-current/15 flex items-center justify-between gap-3">
+          <button id="readerPrevBtn" class="px-4 py-2 rounded-xl border border-current/20 text-xs sm:text-sm hover:bg-black/5 flex items-center gap-1 disabled:opacity-30">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i><span>上一篇</span>
+          </button>
+          <span id="readerProgressText" class="text-xs opacity-60 tabular-nums"></span>
+          <button id="readerNextBtn" class="px-4 py-2 rounded-xl border border-current/20 text-xs sm:text-sm hover:bg-black/5 flex items-center gap-1 disabled:opacity-30">
+            <span>下一篇</span><i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS & DRAWERS ==================== -->
+  <!-- Generic Modal Backdrop -->
+  <div id="modalBackdrop" class="fixed inset-0 z-40 hidden bg-ink/45 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5">
+    <div id="modalCard" class="bg-paper rounded-2xl border border-wood/20 shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden fade-in">
+      <div class="px-5 py-3.5 border-b border-wood/10 bg-linen/70 flex items-center justify-between shrink-0">
+        <h3 id="modalTitle" class="font-serif font-bold text-base text-ink"></h3>
+        <button id="modalCloseBtn" class="p-1 rounded-lg text-inkmuted hover:text-ink hover:bg-wood/10 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modalBody" class="p-5 overflow-y-auto flex-1 space-y-3.5 text-sm"></div>
+      <div id="modalFooter" class="px-5 py-3 border-t border-wood/10 bg-linen/50 flex items-center justify-end gap-2 shrink-0"></div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Drawer for Desk Tray -->
+  <div id="mobileTrayBackdrop" class="lg:hidden fixed inset-0 z-40 hidden bg-ink/45 flex items-end">
+    <div class="bg-paper w-full max-h-[78vh] rounded-t-2xl border-t border-wood/20 flex flex-col overflow-hidden shadow-2xl fade-in">
+      <div class="px-4 py-3 border-b border-wood/10 bg-linen/70 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-1.5 font-serif font-bold text-sm text-ink">
+          <i data-lucide="pin" class="w-4 h-4 text-brass"></i>
+          <span>桌边托盘</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="trayFontMinusMobileBtn" class="px-2 py-1 rounded-lg text-[11px] border border-wood/20 bg-paper text-ink">A-</button>
+          <button id="trayFontPlusMobileBtn" class="px-2 py-1 rounded-lg text-[11px] border border-wood/20 bg-paper text-ink">A+</button>
+          <button id="openPickerMobileBtn" class="text-xs px-2.5 py-1 rounded-lg bg-wood text-paper">+ 抽卡</button>
+          <button id="closeMobileTrayBtn" class="p-1 rounded-lg text-inkmuted hover:bg-wood/10">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+      <div id="deskTrayListMobile" class="p-3 overflow-y-auto flex-1 space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-2 pointer-events-none items-center"></div>
+
+  <script>
+    // ==================== CONSTANTS & INITIAL SEED DATA ====================
+    const TOOL_TAGS = ['世界观', '小设定', '人物卡', '著名事件', '器物规则'];
+    const AI_TAGS = ['全局铁律', '文风锚点', '视角约束', '任务模板', '其他提示'];
+    const MATERIAL_TYPE_LABELS = { idea: '小点子', book: '书籍参考', image: '灵感图片', music: '音乐氛围' };
+    const DB_NAME = 'NovelToolboxDB_v1';
+    const DB_STORE = 'appState';
+    const LS_KEY = 'NovelToolbox_Fallback_v1';
+
+    function uid(prefix = 'id') {
+      return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function createSeedState() {
+      return {
+        version: 1,
+        lastExportedAt: null,
+        activeTab: 'tools',
+        activeBasketId: 'b_default',
+        activeToolTag: '全部',
+        activeAiTag: '全部',
+        activeMaterialZone: 'all',
+        activeMaterialType: 'all',
+        materialViewMode: 'board',
+        trayWidth: 390,
+        trayFontSize: 14,
+        hideSecrets: false,
+        readerPrefs: { theme: 'sepia', fontSize: 18, lineHeight: '1.95', serif: true },
+        deskPrefs: { fontSize: 17, lineHeight: '1.9', lined: false },
+        lastReadDocId: null,
+        deskDraft: { docId: null, title: '', series: '', content: '', contentHtml: '' },
+        pinnedTray: [],
+        baskets: [
+          {
+            id: 'b_default',
+            name: '默认工具篮',
+            description: '干净的空壳收纳箱。你可以自由新建篮子、添加设定卡，或点右上角「备份与快照」导入你的 .json 备份或 .md 世界书。',
+            isSecretBasket: false
+          },
+          {
+            id: 'b_secret',
+            name: '后台暗格',
+            description: '机密隔离区。打包发给 Gemini 时默认自动排除，避免剧透或串台。',
+            isSecretBasket: true
+          }
+        ],
+        toolCards: [],
+        materials: [],
+        aiPrompts: [],
+        docs: []
+      };
+    }
+
+    // ==================== STATE & STORAGE (IndexedDB + localStorage fallback) ====================
+    let state = createSeedState();
+    let dbPromise = null;
+
+    function openDB() {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise((resolve) => {
+        try {
+          if (!window.indexedDB) return resolve(null);
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(DB_STORE)) {
+              db.createObjectStore(DB_STORE);
+            }
+          };
+          req.onsuccess = (e) => resolve(e.target.result);
+          req.onerror = () => resolve(null);
+        } catch (err) {
+          resolve(null);
+        }
+      });
+      return dbPromise;
+    }
+
+    async function loadState() {
+      try {
+        const db = await openDB();
+        if (db) {
+          const data = await new Promise((resolve) => {
+            const tx = db.transaction(DB_STORE, 'readonly');
+            const req = tx.objectStore(DB_STORE).get('main');
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          });
+          if (data && typeof data === 'object' && Array.isArray(data.baskets)) {
+            const seed = createSeedState();
+            state = Object.assign(seed, data);
+            migrateAiCardsIfNeeded(seed);
+            return;
+          }
+        }
+      } catch (e) {}
+      try {
+        const raw = localStorage.getItem(LS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.baskets)) {
+            const seed = createSeedState();
+            state = Object.assign(seed, parsed);
+            migrateAiCardsIfNeeded(seed);
+          }
+        }
+      } catch (e) {}
+    }
+
+    function migrateAiCardsIfNeeded(seed) {
+      if (!Array.isArray(state.aiPrompts)) {
+        state.aiPrompts = [];
+      }
+      const legacyIds = {
+        t_kernel_friction: 'ai_friction',
+        t_kernel_pacing: 'ai_pacing',
+        t_ango_dialogue: 'ai_dialogue',
+        t_ango_anchors: 'ai_anchors'
+      };
+      let changed = false;
+      state.toolCards = (state.toolCards || []).filter((c) => {
+        if (legacyIds[c.id]) {
+          changed = true;
+          return false;
+        }
+        return true;
+      });
+      state.pinnedTray = (state.pinnedTray || []).filter((p) => {
+        if (p.kind === 'tool' && legacyIds[p.id]) {
+          changed = true;
+          return false;
+        }
+        return true;
+      });
+      if (changed) saveState(true);
+    }
+
+    const SNAP_KEY = 'NovelToolbox_Snapshots_v1';
+    let saveTimer = null;
+    let lastSnapshotAt = 0;
+
+    function updateAutoSaveUI(status = 'saved') {
+      const dot = document.getElementById('autoSaveDot');
+      const txt = document.getElementById('autoSaveText');
+      if (!dot || !txt) return;
+      const now = new Date();
+      const t = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+      const staleExport = state.lastExportedAt && (Date.now() - state.lastExportedAt > 3 * 24 * 3600 * 1000);
+      if (status === 'saving') {
+        dot.className = 'w-2 h-2 rounded-full bg-brass animate-pulse';
+        txt.textContent = '正在保存…';
+      } else {
+        dot.className = staleExport ? 'w-2 h-2 rounded-full bg-brass' : 'w-2 h-2 rounded-full bg-[#4f7a5a]';
+        txt.textContent = staleExport ? `已保存 ${t} · 建议备份` : `已保存 ${t}`;
+      }
+      const deskSt = document.getElementById('deskSaveStatus');
+      if (deskSt) deskSt.textContent = status === 'saving' ? '保存中…' : `已自动保存 ${t}`;
+    }
+
+    async function loadSnapshots() {
+      try {
+        const db = await openDB();
+        if (db) {
+          const list = await new Promise((resolve) => {
+            const tx = db.transaction(DB_STORE, 'readonly');
+            const req = tx.objectStore(DB_STORE).get('snapshots');
+            req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : null);
+            req.onerror = () => resolve(null);
+          });
+          if (list) return list;
+        }
+      } catch (e) {}
+      try {
+        const raw = localStorage.getItem(SNAP_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    async function createSnapshot(reason = '自动快照') {
+      try {
+        const snaps = await loadSnapshots();
+        const entry = {
+          id: uid('snap'),
+          ts: Date.now(),
+          reason,
+          docCount: (state.docs || []).length,
+          toolCount: (state.toolCards || []).length,
+          matCount: (state.materials || []).length,
+          aiCount: (state.aiPrompts || []).length,
+          wordTotal: (state.docs || []).reduce((sum, d) => sum + countWords(d.content), 0) + countWords((state.deskDraft || {}).content),
+          data: JSON.parse(JSON.stringify(state))
+        };
+        const next = [entry, ...snaps].slice(0, 10);
+        lastSnapshotAt = entry.ts;
+        const db = await openDB();
+        if (db) {
+          await new Promise((resolve) => {
+            const tx = db.transaction(DB_STORE, 'readwrite');
+            tx.objectStore(DB_STORE).put(next, 'snapshots');
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          });
+        }
+        try { localStorage.setItem(SNAP_KEY, JSON.stringify(next.slice(0, 5))); } catch (e) {}
+      } catch (e) {}
+    }
+
+    function saveState(immediate = false) {
+      updateAutoSaveUI('saving');
+      const doSave = async () => {
+        try {
+          const db = await openDB();
+          if (db) {
+            await new Promise((resolve) => {
+              const tx = db.transaction(DB_STORE, 'readwrite');
+              tx.objectStore(DB_STORE).put(state, 'main');
+              tx.oncomplete = () => resolve();
+              tx.onerror = () => resolve();
+            });
+          }
+        } catch (e) {}
+        try {
+          localStorage.setItem(LS_KEY, JSON.stringify(state));
+        } catch (e) {}
+        updateAutoSaveUI('saved');
+        // Automatically take a rolling snapshot every 2 minutes of editing
+        if (Date.now() - lastSnapshotAt > 120 * 1000) {
+          createSnapshot('定时自动快照');
+        }
+      };
+      if (immediate) {
+        if (saveTimer) clearTimeout(saveTimer);
+        doSave();
+      } else {
+        if (saveTimer) clearTimeout(saveTimer);
+        saveTimer = setTimeout(doSave, 220);
+      }
+    }
+
+    // ==================== UTILITIES ====================
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function countWords(text) {
+      return String(text || '').replace(/\s+/g, '').length;
+    }
+
+    function formatDate(ts) {
+      if (!ts) return '';
+      const d = new Date(ts);
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${d.getFullYear()}-${m}-${day} ${hh}:${mm}`;
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const color = type === 'error' ? 'bg-secret text-paper' : type === 'success' ? 'bg-wood text-paper' : 'bg-ink text-paper';
+      el.className = `${color} px-4 py-2 rounded-full text-xs font-medium shadow-lg pointer-events-auto fade-in`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 260);
+      }, 2200);
+    }
+
+    async function copyToClipboard(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (e) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function downloadFile(filename, content, mime = 'text/plain;charset=utf-8') {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function spectrumMeta(val) {
+      const v = Math.max(0, Math.min(100, Number(val) || 0));
+      if (v <= 33) return { zone: 'real', label: '偏现实', color: '#48687a', badgeClass: 'bg-real/12 text-real border-real/25' };
+      if (v <= 66) return { zone: 'hybrid', label: '交融', color: '#8c6d46', badgeClass: 'bg-hybrid/12 text-hybrid border-hybrid/25' };
+      return { zone: 'fantasy', label: '偏幻想', color: '#6b4c7a', badgeClass: 'bg-fantasy/12 text-fantasy border-fantasy/25' };
+    }
+
+    function isPinned(kind, id) {
+      return state.pinnedTray.some((p) => p.kind === kind && p.id === id);
+    }
+
+    function togglePin(kind, id) {
+      const idx = state.pinnedTray.findIndex((p) => p.kind === kind && p.id === id);
+      if (idx >= 0) {
+        state.pinnedTray.splice(idx, 1);
+        showToast('已从桌边托盘移回');
+      } else {
+        state.pinnedTray.push({ kind, id });
+        showToast('已抽到写字桌边', 'success');
+      }
+      saveState();
+      updateBadges();
+      renderActiveView();
+      renderDeskTray();
+    }
+
+    function compressImageToDataUrl(file, maxW = 560, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function refreshIcons() {
+      if (window.lucide && window.lucide.createIcons) {
+        window.lucide.createIcons();
+      }
+    }
+
+    // ==================== MODAL SYSTEM ====================
+    function openModal({ title, bodyHtml, footerHtml = '', maxWidth = 'max-w-xl' }) {
+      const backdrop = document.getElementById('modalBackdrop');
+      const card = document.getElementById('modalCard');
+      card.className = `bg-paper rounded-2xl border border-wood/20 shadow-2xl w-full ${maxWidth} max-h-[90vh] flex flex-col overflow-hidden fade-in`;
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = bodyHtml;
+      document.getElementById('modalFooter').innerHTML = footerHtml;
+      backdrop.classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.add('hidden');
+    }
+
+    function confirmModal(title, message, onConfirm, danger = true) {
+      openModal({
+        title,
+        maxWidth: 'max-w-sm',
+        bodyHtml: `<p class="text-sm text-inkmuted leading-relaxed">${esc(message)}</p>`,
+        footerHtml: `
+          <button id="mCancelBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-medium border border-wood/20 text-ink hover:bg-linen">取消</button>
+          <button id="mConfirmBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-medium ${danger ? 'bg-secret text-paper' : 'bg-wood text-paper'} hover:opacity-90">确认</button>
+        `
+      });
+      document.getElementById('mCancelBtn').onclick = closeModal;
+      document.getElementById('mConfirmBtn').onclick = () => {
+        closeModal();
+        onConfirm();
+      };
+    }
+
+    // ==================== NAVIGATION & BADGES ====================
+    function updateBadges() {
+      const archBadge = document.getElementById('archiveCountBadge');
+      archBadge.textContent = state.docs.length;
+      archBadge.classList.toggle('hidden', state.docs.length === 0);
+
+      // Clean dangling tray refs
+      state.pinnedTray = state.pinnedTray.filter((p) => {
+        if (p.kind === 'tool') return state.toolCards.some((c) => c.id === p.id);
+        return state.materials.some((m) => m.id === p.id);
+      });
+
+      const n = state.pinnedTray.length;
+      const deskBadge = document.getElementById('deskPinnedBadge');
+      deskBadge.textContent = n;
+      deskBadge.classList.toggle('hidden', n === 0);
+      document.getElementById('trayCountDesktop').textContent = n;
+      document.getElementById('trayCountMobile').textContent = n;
+
+      const aiOn = (state.aiPrompts || []).filter((x) => x.enabled).length;
+      const aiBadge = document.getElementById('aiEnabledBadge');
+      if (aiBadge) {
+        aiBadge.textContent = aiOn;
+        aiBadge.classList.toggle('hidden', aiOn === 0);
+      }
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      document.querySelectorAll('.view-section').forEach((sec) => sec.classList.add('hidden'));
+      const target = document.getElementById('view-' + tab);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        if (btn.dataset.tab === tab) {
+          btn.classList.add('tab-active');
+          btn.classList.remove('text-[#cbbfa8]', 'hover:text-[#fff7e6]');
+        } else {
+          btn.classList.remove('tab-active');
+          btn.classList.add('text-[#cbbfa8]', 'hover:text-[#fff7e6]');
+        }
+      });
+
+      renderActiveView();
+    }
+
+    function renderActiveView() {
+      updateBadges();
+      if (state.activeTab === 'tools') renderToolsView();
+      else if (state.activeTab === 'materials') renderMaterialsView();
+      else if (state.activeTab === 'archive') renderArchiveView();
+      else if (state.activeTab === 'desk') renderDeskView();
+      else if (state.activeTab === 'ai') renderAiView();
+      refreshIcons();
+    }
+
+    // ==================== TAB 1: 工具篮 ====================
+    function renderToolsView() {
+      if (!state.baskets.some((b) => b.id === state.activeBasketId)) {
+        state.activeBasketId = state.baskets[0] ? state.baskets[0].id : null;
+      }
+
+      // Basket tabs (music-playlist row style, big & easy to tap)
+      const basketTabs = document.getElementById('basketTabs');
+      const coverPalette = ['bg-wood text-paper', 'bg-real text-paper', 'bg-hybrid text-paper', 'bg-fantasy text-paper', 'bg-[#4f6d5a] text-paper'];
+      basketTabs.innerHTML = state.baskets.map((b, idx) => {
+        const active = b.id === state.activeBasketId;
+        const count = state.toolCards.filter((c) => c.basketId === b.id).length;
+        const coverClass = b.isSecretBasket ? 'bg-secret text-paper' : coverPalette[idx % coverPalette.length];
+        const iconName = b.isSecretBasket ? 'lock' : 'folder-open';
+        return `
+          <button data-basket-id="${esc(b.id)}" class="basket-tab w-full text-left p-2.5 sm:p-3 rounded-2xl border flex items-center gap-3 transition ${active ? 'bg-wood text-paper border-wood shadow-md ring-2 ring-brass/40' : 'bg-paper text-ink border-wood/15 hover:bg-parchment/50 card-shadow'}">
+            <div class="w-12 h-12 rounded-xl shrink-0 flex items-center justify-center shadow-sm ${active ? 'bg-paper/15 text-paper' : coverClass}">
+              <i data-lucide="${iconName}" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="font-serif font-bold text-sm sm:text-base truncate">${esc(b.name)}</span>
+                ${b.isSecretBasket ? `<span class="text-[10px] px-1.5 py-0.5 rounded ${active ? 'bg-paper/20 text-paper' : 'bg-secret/10 text-secret'} shrink-0">暗格</span>` : ''}
+              </div>
+              <div class="text-[11px] sm:text-xs truncate mt-0.5 ${active ? 'text-paper/75' : 'text-inkmuted'}">${esc(b.description || '点击查看或添加设定卡')}</div>
+            </div>
+            <div class="shrink-0 text-right pl-1">
+              <div class="text-sm font-bold tabular-nums leading-none ${active ? 'text-paper' : 'text-wood'}">${count}</div>
+              <div class="text-[10px] mt-0.5 ${active ? 'text-paper/70' : 'text-inkmuted'}">张卡</div>
+            </div>
+          </button>`;
+      }).join('');
+      basketTabs.querySelectorAll('.basket-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeBasketId = btn.dataset.basketId;
+          saveState();
+          renderToolsView();
+          refreshIcons();
+        });
+      });
+
+      // Basket banner
+      const basket = state.baskets.find((b) => b.id === state.activeBasketId);
+      const banner = document.getElementById('basketBanner');
+      if (!basket) {
+        banner.classList.add('hidden');
+        document.getElementById('toolCardsGrid').innerHTML = `<div class="col-span-full py-12 text-center text-inkmuted text-sm bg-paper rounded-2xl border border-dashed border-wood/25">还没有任何篮子，点右上角“新建篮子”开始收纳。</div>`;
+        return;
+      }
+      banner.classList.remove('hidden');
+      document.getElementById('basketTitle').textContent = basket.name;
+      document.getElementById('basketDesc').textContent = basket.description || '点击右上角“编辑篮子”补充这个分区的世界观基础说明。';
+      const allInBasket = state.toolCards.filter((c) => c.basketId === basket.id);
+      document.getElementById('basketCardCount').textContent = `${allInBasket.length} 张工具卡`;
+      document.getElementById('basketSecretPill').classList.toggle('hidden', !basket.isSecretBasket);
+
+      // Fixed tag filters
+      const tagBar = document.getElementById('toolTagFilters');
+      const tags = ['全部', ...TOOL_TAGS];
+      tagBar.innerHTML = tags.map((t) => {
+        const active = state.activeToolTag === t;
+        return `<button data-tag="${esc(t)}" class="tool-tag-btn px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap border transition ${active ? 'bg-ink text-paper border-ink' : 'bg-paper text-inkmuted border-wood/15 hover:text-ink'}">${esc(t)}</button>`;
+      }).join('');
+      tagBar.querySelectorAll('.tool-tag-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeToolTag = btn.dataset.tag;
+          saveState();
+          renderToolsView();
+          refreshIcons();
+        });
+      });
+
+      document.getElementById('hideSecretToggle').checked = !!state.hideSecrets;
+
+      // Filter cards
+      const q = (document.getElementById('toolSearchInput').value || '').trim().toLowerCase();
+      const filtered = allInBasket.filter((c) => {
+        if (state.hideSecrets && c.isSecret) return false;
+        if (state.activeToolTag !== '全部' && c.tag !== state.activeToolTag) return false;
+        if (q && !(c.title + ' ' + c.content + ' ' + c.tag).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('toolCardsGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full py-12 text-center text-inkmuted text-sm bg-paper rounded-2xl border border-dashed border-wood/25">当前筛选下没有工具卡。可以切换标签、关闭“隐藏暗格”，或点击“新增工具卡”。</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((c) => {
+        const pinned = isPinned('tool', c.id);
+        return `
+          <div class="bg-paper rounded-2xl border ${c.isSecret ? 'border-secret/25' : 'border-wood/15'} p-4 card-shadow flex flex-col justify-between gap-3 transition">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] px-2 py-0.5 rounded-full bg-parchment text-wood font-medium">${esc(c.tag)}</span>
+                  ${c.isSecret ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-secret/10 text-secret font-medium flex items-center gap-0.5"><i data-lucide="lock" class="w-2.5 h-2.5"></i>暗格</span>' : ''}
+                </div>
+                <button data-pin-tool="${esc(c.id)}" class="shrink-0 px-2 py-0.5 rounded-lg text-[11px] font-medium flex items-center gap-1 border transition ${pinned ? 'bg-brass text-paper border-brass' : 'bg-linen text-wood border-wood/15 hover:bg-parchment'}">
+                  <i data-lucide="pin" class="w-3 h-3"></i><span>${pinned ? '已在桌边' : '抽到桌边'}</span>
+                </button>
+              </div>
+              <h3 class="font-serif font-bold text-sm sm:text-base text-ink mb-1.5 leading-snug">${esc(c.title)}</h3>
+              <p class="text-xs sm:text-[13px] text-inkmuted leading-relaxed whitespace-pre-wrap line-clamp-5">${esc(c.content)}</p>
+            </div>
+            <div class="pt-2.5 border-t border-wood/10 flex items-center justify-between text-xs">
+              <button data-view-tool="${esc(c.id)}" class="text-wood hover:underline flex items-center gap-1">
+                <i data-lucide="maximize-2" class="w-3 h-3"></i><span>展开阅读</span>
+              </button>
+              <div class="flex items-center gap-2">
+                <button data-edit-tool="${esc(c.id)}" class="text-inkmuted hover:text-ink flex items-center gap-0.5">
+                  <i data-lucide="edit-3" class="w-3 h-3"></i><span>编辑</span>
+                </button>
+                <button data-del-tool="${esc(c.id)}" class="text-inkmuted hover:text-secret" title="删除">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      grid.querySelectorAll('[data-pin-tool]').forEach((el) => el.addEventListener('click', () => togglePin('tool', el.dataset.pinTool)));
+      grid.querySelectorAll('[data-view-tool]').forEach((el) => el.addEventListener('click', () => openToolViewModal(el.dataset.viewTool)));
+      grid.querySelectorAll('[data-edit-tool]').forEach((el) => el.addEventListener('click', () => openToolEditorModal(el.dataset.editTool)));
+      grid.querySelectorAll('[data-del-tool]').forEach((el) => el.addEventListener('click', () => {
+        const card = state.toolCards.find((x) => x.id === el.dataset.delTool);
+        if (!card) return;
+        confirmModal('删除工具卡', `确定删除「${card.title}」吗？`, () => {
+          state.toolCards = state.toolCards.filter((x) => x.id !== card.id);
+          saveState();
+          renderToolsView();
+          updateBadges();
+          refreshIcons();
+          showToast('已删除工具卡');
+        });
+      }));
+    }
+
+    function openBasketModal(basketId = null) {
+      const existing = basketId ? state.baskets.find((b) => b.id === basketId) : null;
+      openModal({
+        title: existing ? '编辑篮子' : '新建工具篮',
+        maxWidth: 'max-w-md',
+        bodyHtml: `
+          <div>
+            <label class="block text-xs font-medium text-inkmuted mb-1">篮子名称</label>
+            <input id="mbName" type="text" value="${esc(existing ? existing.name : '')}" placeholder="例如：海盗群岛 / 工业工会" class="w-full px-3 py-2 rounded-lg border border-wood/20 bg-paper focus:outline-none focus:border-wood text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-inkmuted mb-1">篮子基础介绍</label>
+            <textarea id="mbDesc" rows="3" placeholder="写明这个区域/主题的基调、风味或使用说明…" class="w-full px-3 py-2 rounded-lg border border-wood/20 bg-paper focus:outline-none focus:border-wood text-sm">${esc(existing ? existing.description : '')}</textarea>
+          </div>
+          <label class="flex items-center gap-2 text-xs text-ink cursor-pointer select-none pt-1">
+            <input id="mbSecret" type="checkbox" ${existing && existing.isSecretBasket ? 'checked' : ''} class="accent-secret w-4 h-4" />
+            <span>标记为“后台暗格篮子”（新建卡片时默认勾选暗格隔离）</span>
+          </label>
+        `,
+        footerHtml: `
+          <button onclick="closeModal()" class="px-3.5 py-1.5 rounded-lg text-xs border border-wood/20 hover:bg-linen">取消</button>
+          <button id="mbSaveBtn" class="px-4 py-1.5 rounded-lg text-xs font-medium bg-wood text-paper hover:bg-woodlight">保存</button>
+        `
+      });
+      document.getElementById('mbSaveBtn').onclick = () => {
+        const name = document.getElementById('mbName').value.trim();
+        if (!name) return showToast('请填写篮子名称', 'error');
+        const desc = document.getElementById('mbDesc').value.trim();
+        const isSecretBasket = document.getElementById('mbSecret').checked;
+        if (existing) {
+          existing.name = name;
+          existing.description = desc;
+          existing.isSecretBasket = isSecretBasket;
+          showToast('篮子已更新', 'success');
+        } else {
+          const nb = { id: uid('b'), name, description: desc, isSecretBasket };
+          state.baskets.push(nb);
+          state.activeBasketId = nb.id;
+          showToast('已新建篮子', 'success');
+        }
+        saveState();
+        closeModal();
+        renderToolsView();
+        refreshIcons();
+      };
+    }
+
+    function openToolViewModal(cardId) {
+      const c = state.toolCards.find((x) => x.id === cardId);
+      if (!c) return;
+      const basket = state.baskets.find((b) => b.id === c.basketId);
+      const pinned = isPinned('tool', c.id);
+      openModal({
+        title: c.title,
+        maxWidth: 'max-w-lg',
+        bodyHtml: `
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-parchment text-wood font-medium">${esc(basket ? basket.name : '')}</span>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-linen border border-wood/15 text-inkmuted">${esc(c.tag)}</span>
+            ${c.isSecret ? '<span class="text-xs px-2.5 py-0.5 rounded-full bg-secret/10 text-secret font-medium">暗格（默认不随前台打包）</span>' : ''}
+          </div>
+          <div class="p-4 rounded-xl bg-linen/50 border border-wood/10 font-serif text-sm leading-relaxed whitespace-pre-wrap text-ink">${esc(c.content)}</div>
+        `,
+        footerHtml: `
+          <button id="tvPinBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-medium ${pinned ? 'bg-brass text-paper' : 'border border-wood/20 text-wood hover:bg-linen'}">${pinned ? '移出桌边托盘' : '抽到写字桌边'}</button>
+          <button id="tvEditBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-wood text-paper hover:bg-woodlight">编辑</button>
+        `
+      });
+      document.getElementById('tvPinBtn').onclick = () => {
+        togglePin('tool', c.id);
+        closeModal();
+      };
+      document.getElementById('tvEditBtn').onclick = () => openToolEditorModal(c.id);
+    }
+
+    function openToolEditorModal(cardId = null) {
+      const existing = cardId ? state.toolCards.find((x) => x.id === cardId) : null;
+      const curBasket = state.baskets.find((b) => b.id === (existing ? existing.basketId : state.activeBasketId));
+      const defaultSecret = existing ? existing.isSecret : !!(curBasket && curBasket.isSecretBasket);
+      openModal({
+        title: existing ? '编辑工具卡' : '新增工具卡',
+        maxWidth: 'max-w-lg',
+        bodyHtml: `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-inkmuted mb-1">所属篮子</label>
+              <select id="tcBasket" class="w-full px-3 py-2 rounded-lg border border-wood/20 bg-paper text-sm">
+                ${state.baskets.map((b) => `<option value="${esc(b.id)}" ${(existing ? existing.basketId : state.activeBasketId) === b.id ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-inkmuted mb-1">固定标签</label>
+              <select id="tcTag" class="w-full px-3 py-2 rounded-lg border border-wood/20 bg-paper text-sm">
+                ${TOOL_TAGS.map((t) => `<option value="${esc(t)}" ${(existing ? existing.tag : (state.activeToolTag !== '全部' ? state.activeToolTag : TOOL_TAGS[0])) === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-inkmuted mb-1">卡片标题</label>
+            <input id="tcTitle" type="text" value="${esc(existing ? existing.title : '')}" placeholder="例如：某个人物、地标或小规则" class="w-full px-3 py-2 rounded-lg border border-wood/20 bg-paper text-sm focus:outline-none focus:border-wood" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-inkmuted mb-1">内容</label>
+            <textarea id="tcContent" rows="7" placeholder="写下压缩后的核心设定、行为特征、台词习惯或禁忌…" class="w-full px-3 py-2 rounded-lg border border-wood/20 bg-paper text-sm leading-relaxed focus:outline-none focus:border-wood">${esc(existing ? existing.content : '')}</textarea>
+          </div>
+          <label class="flex items-center gap-2 text-xs text-ink cursor-pointer select-none">
+            <input id="tcSecret" type="checkbox" ${defaultSecret ? 'checked' : ''} class="accent-secret w-4 h-4" />
+            <span>标记为“后台暗格 / GM 机密”（打包发给 Gemini 时默认排除，防透底）</span>
+          </label>
+        `,
+        footerHtml: `
+          <button onclick="closeModal()" class="px-3.5 py-1.5 rounded-lg text-xs border border-wood/20 hover:bg-linen">取消</button>
+          <button id="tcSaveBtn" class="px-4 py-1.5 rounded-lg text-xs font-medium bg-wood text-paper hover:bg-woodlight">保存卡片</button>
+        `
+      });
+      document.getElementById('tcSaveBtn').onclick = () => {
+        const title = document.getElementById('tcTitle').value.trim();
+        if (!title) return showToast('请填写卡片标题', 'error');
+        const basketId = document.getElementById('tcBasket').value;
+        const tag = document.getElementById('tcTag').value;
+        const content = document.getElementById('tcContent').value.trim();
+        const isSecret = document.getElementById('tcSecret').checked;
+        if (existing) {
+          Object.assign(existing, { basketId, tag, title, content, isSecret });
+          showToast('工具卡已更新', 'success');
+        } else {
+          state.toolCards.unshift({ id: uid('t'), basketId, tag, title, content, isSecret });
+          state.activeBasketId = basketId;
+          showToast('已加入工具篮', 'success');
+        }
+        saveState();
+        closeModal();
+        renderToolsView();
+        renderDeskTray();
+        refreshIcons();
+      };
+    }
+
+    // ==================== TAB 2: 材料色谱 ====================
+    function renderMaterialsView() {
+      // Zone buttons styling
+      document.querySelectorAll('.zone-btn').forEach((btn) => {
+        const active = state.activeMaterialZone === btn.dataset.zone;
+        btn.className = `zone-btn px-3 py-1 rounded-full text-xs font-medium border transition whitespace-nowrap ${active ? 'bg-ink text-paper border-ink' : 'bg-paper text-inkmuted border-wood/15 hover:text-ink'}`;
+      });
+      // Type buttons styling
+      document.querySelectorAll('.mtype-btn').forEach((btn) => {
+        const active = state.activeMaterialType === btn.dataset.mtype;
+        btn.className = `mtype-btn px-2.5 py-1 rounded-lg text-xs border transition whitespace-nowrap ${active ? 'bg-wood text-paper border-wood' : 'bg-paper text-inkmuted border-wood/15 hover:text-ink'}`;
+      });
+
+      // Highlight window on gradient bar
+      const hl = document.getElementById('spectrumBandHighlight');
+      if (state.activeMaterialZone === 'real') { hl.style.left = '0%'; hl.style.width = '33.3%'; }
+      else if (state.activeMaterialZone === 'hybrid') { hl.style.left = '33.3%'; hl.style.width = '33.3%'; }
+      else if (state.activeMaterialZone === 'fantasy') { hl.style.left = '66.6%'; hl.style.width = '33.4%'; }
+      else { hl.style.left = '0%'; hl.style.width = '100%'; }
+
+      // Filtered items
+      const filtered = state.materials
+        .filter((m) => {
+          const z = spectrumMeta(m.spectrum).zone;
+          if (state.activeMaterialZone !== 'all' && z !== state.activeMaterialZone) return false;
+          if (state.activeMaterialType !== 'all' && m.type !== state.activeMaterialType) return false;
+          return true;
+        })
+        .sort((a, b) => a.spectrum - b.spectrum);
+
+
+
+      const viewLabel = document.getElementById('toggleMatViewLabel');
+      if (viewLabel) viewLabel.textContent = (state.materialViewMode === 'board') ? '列表' : '自由桌面';
+
+      const container = document.getElementById('materialsContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="py-14 text-center text-inkmuted text-sm bg-paper rounded-2xl border border-dashed border-wood/25">这一段色谱目前还是空的，在上方输入点子按回车或丢张图片进去即可。</div>`;
+        return;
+      }
+
+      if (state.materialViewMode !== 'list') {
+        // Ensure every item has a valid posY
+        filtered.forEach((m, i) => {
+          if (typeof m.posY !== 'number' || Number.isNaN(m.posY)) {
+            m.posY = 20 + ((i * 23) % 62);
+          }
+        });
+
+        container.innerHTML = `
+          <div class="mb-2 flex items-center justify-between text-[11px] text-inkmuted px-1">
+            <span>按住任意小物件用鼠标或手指自由拖动（左右改“现实 ↔ 幻想”位置，上下错落摆放），轻点卡片可展开或编辑。</span>
+            <span class="hidden sm:inline">${filtered.length} 件物件</span>
+          </div>
+          <div id="spectrumBoard" class="relative w-full h-[520px] sm:h-[580px] rounded-2xl border border-wood/20 spectrum-board-bg overflow-hidden card-shadow ring-1 ring-brass/30">
+            <!-- Zone Labels & Dividers -->
+            <div class="absolute inset-y-0 left-[33.3%] w-px border-l border-dashed border-ink/20 pointer-events-none"></div>
+            <div class="absolute inset-y-0 left-[66.6%] w-px border-l border-dashed border-ink/20 pointer-events-none"></div>
+            <div class="absolute top-2.5 left-3 text-[11px] font-bold text-real/80 pointer-events-none">偏现实 (0–33)</div>
+            <div class="absolute top-2.5 left-1/2 -translate-x-1/2 text-[11px] font-bold text-hybrid/80 pointer-events-none">交融 (34–66)</div>
+            <div class="absolute top-2.5 right-3 text-[11px] font-bold text-fantasy/80 pointer-events-none">偏幻想 (67–100)</div>
+
+            <!-- Draggable Tokens -->
+            ${filtered.map((m, idx) => {
+              const meta = spectrumMeta(m.spectrum);
+              const pinned = isPinned('material', m.id);
+              const left = Math.max(8, Math.min(92, m.spectrum));
+              const top = Math.max(14, Math.min(86, m.posY));
+              const typeIcon = m.type === 'book' ? 'book' : m.type === 'image' ? 'image' : m.type === 'music' ? 'music' : 'lightbulb';
+              const hasImg = !!(m.imageData || (m.type === 'image' && m.url));
+              const tilt = ((idx % 3) - 1) * 1.4;
+              return `
+                <div data-token-id="${esc(m.id)}"
+                     class="drag-token absolute w-40 sm:w-48 rounded-xl border-2 border-t-[5px] ${pinned ? 'border-brass ring-2 ring-brass/45' : 'border-[#8f7455]/70'} p-2.5 shadow-lg cursor-grab"
+                     style="left:${left}%; top:${top}%; transform: translate(-50%, -50%) rotate(${tilt}deg); z-index:${10 + idx}; background: linear-gradient(180deg, #e7d9be 0%, #dccaa8 100%); border-top-color: ${meta.color};">
+                  <div class="flex items-center justify-between gap-1 mb-1.5 pointer-events-none">
+                    <span class="token-badge text-[10px] px-1.5 py-0.5 rounded-full border font-medium ${meta.badgeClass}">${meta.label} ${m.spectrum}</span>
+                    <i data-lucide="${typeIcon}" class="w-3.5 h-3.5 text-inkmuted/80 shrink-0"></i>
+                  </div>
+                  ${hasImg ? `<img src="${esc(m.imageData || m.url)}" alt="${esc(m.title)}" draggable="false" class="w-full h-24 object-cover rounded-lg mb-1.5 border border-wood/10 pointer-events-none" onerror="this.style.display='none'" />` : ''}
+                  <div class="font-serif font-bold text-xs text-[#231b13] leading-snug line-clamp-2 pointer-events-none">${esc(m.title)}</div>
+                  ${!hasImg && m.content ? `<div class="text-[10px] text-[#4c3e30] leading-snug line-clamp-2 mt-1 pointer-events-none">${esc(m.content)}</div>` : ''}
+                  ${m.url && m.type !== 'image' ? `<a href="${esc(m.url)}" target="_blank" rel="noopener noreferrer" data-token-link="1" class="mt-1.5 inline-flex items-center gap-1 text-[10px] text-real hover:underline"><i data-lucide="external-link" class="w-2.5 h-2.5"></i><span>${esc(m.platform || '打开链接')}</span></a>` : ''}
+                  <div class="mt-2 pt-1.5 border-t border-wood/10 flex items-center justify-between gap-1 text-[10px]">
+                    <button data-token-pin="${esc(m.id)}" class="px-1.5 py-0.5 rounded ${pinned ? 'bg-brass text-paper' : 'bg-linen text-wood hover:bg-parchment'}">${pinned ? '已放桌边' : '抽到桌边'}</button>
+                    <div class="flex items-center gap-1">
+                      <button data-token-edit="${esc(m.id)}" class="text-inkmuted hover:text-ink px-1">详情</button>
+                      <button data-token-del="${esc(m.id)}" class="text-inkmuted/80 hover:text-secret p-0.5 rounded hover:bg-secret/10" title="删除这张卡片">
+                        <i data-lucide="trash-2" class="w-3 h-3"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>`;
+
+        const board = document.getElementById('spectrumBoard');
+        board.querySelectorAll('[data-token-pin]').forEach((btn) => {
+          btn.addEventListener('pointerdown', (e) => e.stopPropagation());
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            togglePin('material', btn.dataset.tokenPin);
+          });
+        });
+        board.querySelectorAll('[data-token-link]').forEach((a) => {
+          a.addEventListener('pointerdown', (e) => e.stopPropagation());
+          a.addEventListener('click', (e) => e.stopPropagation());
+        });
+        board.querySelectorAll('[data-token-edit]').forEach((btn) => {
+          btn.addEventListener('pointerdown', (e) => e.stopPropagation());
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openMaterialEditorModal(btn.dataset.tokenEdit);
+          });
+        });
+        board.querySelectorAll('[data-token-del]').forEach((btn) => {
+          btn.addEventListener('pointerdown', (e) => e.stopPropagation());
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const m = state.materials.find((x) => x.id === btn.dataset.tokenDel);
+            if (!m) return;
+            confirmModal('删除材料', `确定删除「${m.title}」吗？`, () => {
+              state.materials = state.materials.filter((x) => x.id !== m.id);
+              saveState();
+              renderMaterialsView();
+              updateBadges();
+              refreshIcons();
+              showToast('已删除材料');
+            });
+          });
+        });
+
+        let zTop = 30;
+        board.querySelectorAll('.drag-token').forEach((token) => {
+          let dragging = false;
+          let moved = false;
+          let startX = 0, startY = 0;
+          token.addEventListener('pointerdown', (e) => {
+            if (e.target.closest('button, a')) return;
+            dragging = true;
+            moved = false;
+            startX = e.clientX;
+            startY = e.clientY;
+            token.setPointerCapture(e.pointerId);
+            token.classList.add('dragging');
+            token.style.zIndex = String(++zTop);
+          });
+          token.addEventListener('pointermove', (e) => {
+            if (!dragging) return;
+            if (Math.abs(e.clientX - startX) > 4 || Math.abs(e.clientY - startY) > 4) moved = true;
+            const rect = board.getBoundingClientRect();
+            const px = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+            const py = Math.max(12, Math.min(88, ((e.clientY - rect.top) / rect.height) * 100));
+            const spec = Math.round(px);
+            token.style.left = Math.max(8, Math.min(92, px)) + '%';
+            token.style.top = py + '%';
+            const mat = state.materials.find((x) => x.id === token.dataset.tokenId);
+            if (mat) {
+              mat.spectrum = spec;
+              mat.posY = Math.round(py);
+              const meta = spectrumMeta(spec);
+              const badge = token.querySelector('.token-badge');
+              if (badge) {
+                badge.textContent = `${meta.label} ${spec}`;
+                badge.className = `token-badge text-[10px] px-1.5 py-0.5 rounded-full border font-medium ${meta.badgeClass}`;
+              }
+
+            }
+          });
+          const endDrag = (e) => {
+            if (!dragging) return;
+            dragging = false;
+            token.classList.remove('dragging');
+            try { token.releasePointerCapture(e.pointerId); } catch (_) {}
+            if (!moved) {
+              openMaterialEditorModal(token.dataset.tokenId);
+            } else {
+              saveState();
+              renderDeskTray();
+            }
+          };
+          token.addEventListener('pointerup', endDrag);
+          token.addEventListener('pointercancel', endDrag);
+        });
+        return;
+      }
+
+      // List view fallback
+      const renderCard = (m) => {
+        const meta = spectrumMeta(m.spectrum);
+        const pinned = isPinned('material', m.id);
+        const typeIcon = m.type === 'book' ? 'book' : m.type === 'image' ? 'image' : m.type === 'music' ? 'music' : 'lightbulb';
+        return `
+          <div class="bg-paper rounded-2xl border border-wood/15 p-3.5 card-shadow flex flex-col justify-between gap-2.5 transition">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-[10px] px-2 py-0.5 rounded-full border font-medium ${meta.badgeClass}">${meta.label} · ${m.spectrum}</span>
+                <button data-pin-mat="${esc(m.id)}" class="px-2 py-0.5 rounded-lg text-[11px] font-medium flex items-center gap-1 border transition ${pinned ? 'bg-brass text-paper border-brass' : 'bg-linen text-wood border-wood/15 hover:bg-parchment'}">
+                  <i data-lucide="pin" class="w-3 h-3"></i><span>${pinned ? '已在桌边' : '抽到桌边'}</span>
+                </button>
+              </div>
+              ${(m.imageData || (m.type === 'image' && m.url)) ? `<img src="${esc(m.imageData || m.url)}" alt="${esc(m.title)}" class="w-full h-36 object-cover rounded-xl mb-2.5 border border-wood/10" onerror="this.style.display='none'" />` : ''}
+              <div class="flex items-start gap-1.5 mb-1">
+                <i data-lucide="${typeIcon}" class="w-3.5 h-3.5 text-inkmuted mt-1 shrink-0"></i>
+                <h3 class="font-serif font-bold text-sm text-ink leading-snug">${esc(m.title)}</h3>
+              </div>
+              ${m.source ? `<div class="text-[11px] text-inkmuted/80 mb-1.5">来源：${esc(m.source)}</div>` : ''}
+              <p class="text-xs text-inkmuted leading-relaxed whitespace-pre-wrap line-clamp-4">${esc(m.content)}</p>
+              ${m.url && m.type !== 'image' ? `<a href="${esc(m.url)}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-1 text-[11px] text-real hover:underline"><i data-lucide="external-link" class="w-3 h-3"></i><span>打开参考链接</span></a>` : ''}
+            </div>
+            <div class="pt-2 border-t border-wood/10 flex items-center justify-between text-xs">
+              <span class="text-[11px] text-inkmuted">${MATERIAL_TYPE_LABELS[m.type] || '小点子'}</span>
+              <div class="flex items-center gap-2">
+                <button data-edit-mat="${esc(m.id)}" class="text-inkmuted hover:text-ink">编辑</button>
+                <button data-del-mat="${esc(m.id)}" class="text-inkmuted hover:text-secret" title="删除">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          </div>`;
+      };
+
+      container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">${filtered.map(renderCard).join('')}</div>`;
+      container.querySelectorAll('[data-pin-mat]').forEach((el) => el.addEventListener('click', () => togglePin('material', el.dataset.pinMat)));
+      container.querySelectorAll('[data-edit-mat]').forEach((el) => el.addEventListener('click', () => openMaterialEditorModal(el.dataset.editMat)));
+      container.querySelectorAll('[data-del-mat]').forEach((el) => el.addEventListener('click', () => {
+        const m = state.materials.find((x) => x.id === el.dataset.delMat);
+        if (!m) return;
+        confirmModal('删除材料', `确定删除「${m.title}」吗？`, () => {
+          state.materials = state.materials.filter((x) => x.id !== m.id);
+          saveState();
+          renderMaterialsView();
+          updateBadges();
+          refreshIcons();
+          showToast('已删除材料');
+        });
+      }));
+    }
+
+    function openMaterialEditorModal(matId = null) {
+      const existing = matId ? state.materials.find((x) => x.id === matId) : null;
+      let pendingImgData = existing ? existing.imageData || '' : '';
+      const initSpec = existing ? existing.spectrum : (state.activeMaterialZone === 'real' ? 15 : state.activeMaterialZone === 'fantasy' ? 85 : 50);
+
+      openModal({
+        title: existing ? '编辑材料' : '添加灵感材料',
+        maxWidth: 'max-w-lg',
+        bodyHtml: `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-inkmuted mb-1">材料类型</label>
+              <select id="matType" class="w-full px-3 py-2 rounded-lg border border-wood/20 bg-paper text-sm">
+                <option value="idea" ${(!existing || existing.type === 'idea') ? 'selected' : ''}>小点子</option>
+                <option value="book" ${(existing && existing.type === 'book') ? 'selected' : ''}>书籍参考</option>
+                <option value="image" ${(existing && existing.type === 'image') ? 'selected' : ''}>灵感图片</option>
+                <option value="music" ${(existing && existing.type === 'music') ? 'selected' : ''}>音乐氛围</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-inkmuted mb-1">来源 / 书名 / 歌手（可选）</label>
+              <input id="matSource" type="text" value="${esc(existing ? existing.source || '' : '')}" placeholder="如：某本书 / 某张电影截图" class="w-full px-3 py-2 rounded-lg border border-wood/20 bg-paper text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-inkmuted mb-1">标题</label>
+            <input id="matTitle" type="text" value="${esc(existing ? existing.title : '')}" placeholder="一句话概括这条材料" class="w-full px-3 py-2 rounded-lg border border-wood/20 bg-paper text-sm" />
+          </div>
+          <div class="p-3 rounded-xl bg-linen/70 border border-wood/10">
+            <div class="flex items-center justify-between text-xs mb-2">
+              <span class="font-medium text-ink">现实 ↔ 幻想色谱位置</span>
+              <span id="matSpecLabel" class="font-bold tabular-nums"></span>
+            </div>
+            <input id="matSpectrum" type="range" min="0" max="100" value="${initSpec}" class="spectrum-slider" />
+            <div class="flex justify-between text-[10px] text-inkmuted mt-1">
+              <span>0 偏现实</span><span>50 交融</span><span>100 偏幻想</span>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-inkmuted mb-1">摘录 / 笔记</label>
+            <textarea id="matContent" rows="4" placeholder="记下这个灵感、书摘片段或氛围联想…" class="w-full px-3 py-2 rounded-lg border border-wood/20 bg-paper text-sm leading-relaxed">${esc(existing ? existing.content : '')}</textarea>
+          </div>
+          <div class="space-y-2">
+            <label class="block text-xs font-medium text-inkmuted">链接（音乐外链 / 参考网页 / 图片 URL，可选）</label>
+            <input id="matUrl" type="url" value="${esc(existing ? existing.url || '' : '')}" placeholder="https://..." class="w-full px-3 py-2 rounded-lg border border-wood/20 bg-paper text-sm" />
+            <div class="flex items-center gap-2 flex-wrap">
+              <label class="px-3 py-1.5 rounded-lg text-xs border border-wood/20 bg-paper hover:bg-parchment/70 cursor-pointer flex items-center gap-1 text-wood">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i><span>上传本地图片（自动压缩为缩略图）</span>
+                <input id="matImgFile" type="file" accept="image/*" class="hidden" />
+              </label>
+              <button id="matClearImg" type="button" class="text-xs text-secret hover:underline ${pendingImgData ? '' : 'hidden'}">移除图片</button>
+            </div>
+            <img id="matImgPreview" src="${esc(pendingImgData)}" class="max-h-36 rounded-lg border border-wood/15 ${pendingImgData ? '' : 'hidden'}" />
+          </div>
+        `,
+        footerHtml: `
+          <button onclick="closeModal()" class="px-3.5 py-1.5 rounded-lg text-xs border border-wood/20 hover:bg-linen">取消</button>
+          <button id="matSaveBtn" class="px-4 py-1.5 rounded-lg text-xs font-medium bg-wood text-paper hover:bg-woodlight">保存材料</button>
+        `
+      });
+
+      const specInput = document.getElementById('matSpectrum');
+      const specLabel = document.getElementById('matSpecLabel');
+      const updateSpecLabel = () => {
+        const meta = spectrumMeta(specInput.value);
+        specLabel.textContent = `${meta.label} · ${specInput.value}`;
+        specLabel.style.color = meta.color;
+      };
+      updateSpecLabel();
+      specInput.addEventListener('input', updateSpecLabel);
+
+      document.getElementById('matImgFile').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          pendingImgData = await compressImageToDataUrl(file);
+          const prev = document.getElementById('matImgPreview');
+          prev.src = pendingImgData;
+          prev.classList.remove('hidden');
+          document.getElementById('matClearImg').classList.remove('hidden');
+          document.getElementById('matType').value = 'image';
+          showToast('已压缩为本地缩略图', 'success');
+        } catch (err) {
+          showToast('图片读取失败', 'error');
+        }
+      });
+      document.getElementById('matClearImg').addEventListener('click', () => {
+        pendingImgData = '';
+        document.getElementById('matImgPreview').classList.add('hidden');
+        document.getElementById('matClearImg').classList.add('hidden');
+      });
+
+      document.getElementById('matSaveBtn').onclick = () => {
+        const title = document.getElementById('matTitle').value.trim();
+        if (!title) return showToast('请填写标题', 'error');
+        const payload = {
+          type: document.getElementById('matType').value,
+          source: document.getElementById('matSource').value.trim(),
+          title,
+          spectrum: Number(specInput.value),
+          content: document.getElementById('matContent').value.trim(),
+          url: document.getElementById('matUrl').value.trim(),
+          imageData: pendingImgData
+        };
+        if (existing) {
+          Object.assign(existing, payload);
+          showToast('材料已更新', 'success');
+        } else {
+          state.materials.unshift({ id: uid('m'), ...payload });
+          showToast('已加入色谱', 'success');
+        }
+        saveState();
+        closeModal();
+        renderMaterialsView();
+        renderDeskTray();
+        refreshIcons();
+      };
+    }
+
+    // ==================== TAB 3: 档案架 ====================
+    let activeArchiveSeries = '全部';
+
+    function renderArchiveView() {
+      const container = document.getElementById('archiveContainer');
+      const filterBar = document.getElementById('archiveFilterBar');
+
+      if (state.docs.length === 0) {
+        filterBar.classList.add('hidden');
+        container.innerHTML = `
+          <div class="bg-paper rounded-2xl border border-dashed border-wood/25 py-16 px-6 text-center max-w-2xl mx-auto">
+            <div class="w-12 h-12 rounded-2xl bg-linen text-wood mx-auto mb-4 flex items-center justify-center border border-wood/15">
+              <i data-lucide="library" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-serif text-lg font-bold text-ink mb-2">档案架还是空的</h3>
+            <p class="text-xs sm:text-sm text-inkmuted leading-relaxed mb-6">这里专门用来放你的小说作品和章节，点开就能像电子书一样沉浸阅读。<br/>支持导入 <code class="px-1.5 py-0.5 rounded bg-linen text-wood">.pdf</code> / <code class="px-1.5 py-0.5 rounded bg-linen text-wood">.docx</code> / <code class="px-1.5 py-0.5 rounded bg-linen text-wood">.epub</code> / <code class="px-1.5 py-0.5 rounded bg-linen text-wood">.txt</code> / <code class="px-1.5 py-0.5 rounded bg-linen text-wood">.md</code> / <code class="px-1.5 py-0.5 rounded bg-linen text-wood">.html</code>（可多选批量导入）。</p>
+            <div class="flex items-center justify-center gap-3 flex-wrap">
+              <button id="emptyNewDocBtn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-wood text-paper hover:bg-woodlight transition flex items-center gap-1.5">
+                <i data-lucide="pen-tool" class="w-4 h-4"></i><span>去写字桌新建一篇</span>
+              </button>
+              <label class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border border-wood/25 bg-linen/70 text-wood hover:bg-parchment transition cursor-pointer flex items-center gap-1.5">
+                <i data-lucide="upload" class="w-4 h-4"></i><span>导入现有文稿</span>
+                <input id="emptyImportInput" type="file" accept=".txt,.md,.markdown,.docx,.doc,.epub,.pdf,.html,.htm" multiple class="hidden" />
+              </label>
+            </div>
+          </div>`;
+        document.getElementById('emptyNewDocBtn').onclick = () => startNewBlankDraft();
+        document.getElementById('emptyImportInput').addEventListener('change', handleDocFileImport);
+        return;
+      }
+
+      filterBar.classList.remove('hidden');
+      const seriesSet = ['全部', ...Array.from(new Set(state.docs.map((d) => d.series || '未分类')))];
+      if (!seriesSet.includes(activeArchiveSeries)) activeArchiveSeries = '全部';
+      const sBar = document.getElementById('archiveSeriesFilters');
+      sBar.innerHTML = seriesSet.map((s) => `
+        <button data-series="${esc(s)}" class="series-btn px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap border transition ${activeArchiveSeries === s ? 'bg-wood text-paper border-wood' : 'bg-paper text-inkmuted border-wood/15 hover:text-ink'}">${esc(s)}</button>
+      `).join('');
+      sBar.querySelectorAll('.series-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeArchiveSeries = btn.dataset.series;
+          renderArchiveView();
+          refreshIcons();
+        });
+      });
+
+      const q = (document.getElementById('archiveSearchInput').value || '').trim().toLowerCase();
+      const filtered = state.docs
+        .filter((d) => {
+          const s = d.series || '未分类';
+          if (activeArchiveSeries !== '全部' && s !== activeArchiveSeries) return false;
+          if (q && !(d.title + ' ' + s + ' ' + d.content).toLowerCase().includes(q)) return false;
+          return true;
+        })
+        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${filtered.map((d) => `
+            <div class="bg-paper rounded-2xl border border-wood/20 p-5 book-spine-card flex flex-col justify-between gap-4 relative overflow-hidden">
+              <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-wood/70"></div>
+              <div class="pl-2">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="text-[10px] px-2 py-0.5 rounded-full bg-parchment text-wood font-medium">${esc(d.series || '未分类')}</span>
+                  ${state.lastReadDocId === d.id ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-brass/15 text-wood font-medium">上次阅读</span>' : ''}
+                </div>
+                <h3 class="font-serif text-base font-bold text-ink mb-2 leading-snug">${esc(d.title || '无题篇章')}</h3>
+                <p class="text-xs text-inkmuted leading-relaxed line-clamp-4 font-serif">${esc((d.content || '').slice(0, 180) || '（正文为空）')}</p>
+              </div>
+              <div class="pl-2 pt-3 border-t border-wood/10 space-y-2.5">
+                <div class="flex items-center justify-between text-[11px] text-inkmuted">
+                  <span class="tabular-nums">${countWords(d.content)} 字</span>
+                  <span>${formatDate(d.updatedAt)}</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <button data-read-doc="${esc(d.id)}" class="flex-1 py-1.5 rounded-lg text-xs font-medium bg-wood text-paper hover:bg-woodlight transition flex items-center justify-center gap-1">
+                    <i data-lucide="book-open" class="w-3.5 h-3.5"></i><span>沉浸阅读</span>
+                  </button>
+                  <button data-edit-doc="${esc(d.id)}" class="px-2.5 py-1.5 rounded-lg text-xs border border-wood/20 text-wood hover:bg-linen transition" title="拿到写字桌编辑">
+                    <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button data-export-doc="${esc(d.id)}" class="px-2.5 py-1.5 rounded-lg text-xs border border-wood/20 text-inkmuted hover:text-ink hover:bg-linen transition" title="导出 .md">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button data-del-doc="${esc(d.id)}" class="px-2.5 py-1.5 rounded-lg text-xs border border-secret/15 text-inkmuted hover:text-secret hover:bg-secret/10 transition" title="删除">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>`;
+
+      container.querySelectorAll('[data-read-doc]').forEach((el) => el.addEventListener('click', () => openReader(el.dataset.readDoc)));
+      container.querySelectorAll('[data-edit-doc]').forEach((el) => el.addEventListener('click', () => loadDocIntoDesk(el.dataset.editDoc)));
+      container.querySelectorAll('[data-export-doc]').forEach((el) => el.addEventListener('click', () => {
+        const d = state.docs.find((x) => x.id === el.dataset.exportDoc);
+        if (!d) return;
+        downloadFile(`${d.title || '无题'}.md`, `# ${d.title || '无题'}\n\n${d.content || ''}`);
+        showToast('已导出 Markdown');
+      }));
+      container.querySelectorAll('[data-del-doc]').forEach((el) => el.addEventListener('click', () => {
+        const d = state.docs.find((x) => x.id === el.dataset.delDoc);
+        if (!d) return;
+        confirmModal('删除档案', `确定从档案架删除「${d.title || '无题'}」吗？`, () => {
+          state.docs = state.docs.filter((x) => x.id !== d.id);
+          if (state.deskDraft.docId === d.id) state.deskDraft.docId = null;
+          if (state.lastReadDocId === d.id) state.lastReadDocId = null;
+          saveState();
+          renderArchiveView();
+          updateBadges();
+          refreshIcons();
+          showToast('已删除篇章');
+        });
+      }));
+    }
+
+    function htmlToCleanText(htmlStr) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(htmlStr, 'text/html');
+      doc.querySelectorAll('script, style, noscript, nav, head').forEach((n) => n.remove());
+      doc.querySelectorAll('br').forEach((br) => br.replaceWith('\n'));
+      doc.querySelectorAll('p, div, h1, h2, h3, h4, h5, h6, li, blockquote').forEach((el) => {
+        el.appendChild(doc.createTextNode('\n\n'));
+      });
+      const raw = (doc.body ? doc.body.textContent : doc.documentElement.textContent) || '';
+      return raw.replace(/\r/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    }
+
+    function decodeTextBuffer(buffer) {
+      const utf8 = new TextDecoder('utf-8').decode(buffer);
+      const badCount = (utf8.match(/\uFFFD/g) || []).length;
+      if (badCount > 2) {
+        try {
+          const gbk = new TextDecoder('gb18030').decode(buffer);
+          const gbkBad = (gbk.match(/\uFFFD/g) || []).length;
+          if (gbkBad < badCount) return gbk;
+        } catch (e) {}
+      }
+      return utf8;
+    }
+
+    async function parseEpubFile(file) {
+      if (!window.JSZip) {
+        throw new Error('EPUB 解析库尚未加载，请检查网络连接后重试');
+      }
+      const buf = await file.arrayBuffer();
+      const zip = await window.JSZip.loadAsync(buf);
+      const containerXml = await zip.file('META-INF/container.xml')?.async('string');
+      if (!containerXml) throw new Error('无效的 EPUB 文件（缺少 container.xml）');
+      const parser = new DOMParser();
+      const cDoc = parser.parseFromString(containerXml, 'application/xml');
+      const rootfileEl = cDoc.querySelector('rootfile');
+      const opfPath = rootfileEl ? rootfileEl.getAttribute('full-path') : '';
+      if (!opfPath || !zip.file(opfPath)) throw new Error('无法定位 EPUB 目录文件');
+
+      const opfDir = opfPath.includes('/') ? opfPath.slice(0, opfPath.lastIndexOf('/') + 1) : '';
+      const opfXml = await zip.file(opfPath).async('string');
+      const opfDoc = parser.parseFromString(opfXml, 'application/xml');
+      const bookTitle = (opfDoc.querySelector('title')?.textContent || file.name.replace(/\.epub$/i, '')).trim();
+
+      const manifest = {};
+      opfDoc.querySelectorAll('manifest > item').forEach((item) => {
+        const id = item.getAttribute('id');
+        const href = item.getAttribute('href');
+        if (id && href) manifest[id] = decodeURIComponent(href);
+      });
+
+      const spineIds = Array.from(opfDoc.querySelectorAll('spine > itemref'))
+        .map((r) => r.getAttribute('idref'))
+        .filter(Boolean);
+
+      const chapters = [];
+      for (const idref of spineIds) {
+        const href = manifest[idref];
+        if (!href) continue;
+        const fullPath = opfDir + href;
+        const entry = zip.file(fullPath) || zip.file(href);
+        if (!entry) continue;
+        const xhtml = await entry.async('string');
+        const text = htmlToCleanText(xhtml);
+        if (text.length < 15) continue;
+        const hDoc = parser.parseFromString(xhtml, 'text/html');
+        const chTitle = (hDoc.querySelector('h1, h2, title')?.textContent || '').trim().slice(0, 48) || `第 ${chapters.length + 1} 节`;
+        chapters.push({ title: chTitle, content: text });
+      }
+
+      if (chapters.length === 0) throw new Error('EPUB 中未解析出可读正文');
+      if (chapters.length <= 24) {
+        return chapters.map((ch) => ({
+          id: uid('d'),
+          title: ch.title,
+          series: bookTitle,
+          content: ch.content,
+          updatedAt: Date.now(),
+          scrollTop: 0
+        }));
+      }
+      // Large books (>24 chapters): combine cleanly so the shelf stays tidy
+      const merged = chapters.map((ch) => `${ch.title}\n\n${ch.content}`).join('\n\n***\n\n');
+      return [{
+        id: uid('d'),
+        title: bookTitle,
+        series: '电子书',
+        content: merged,
+        updatedAt: Date.now(),
+        scrollTop: 0
+      }];
+    }
+
+    async function handleDocFileImport(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      let addedCount = 0;
+
+      for (const file of files) {
+        const name = file.name || '';
+        const ext = (name.split('.').pop() || '').toLowerCase();
+        const baseTitle = name.replace(/\.[^.]+$/, '') || '未命名文稿';
+
+        try {
+          if (ext === 'doc') {
+            openModal({
+              title: '旧版 .doc 格式说明',
+              maxWidth: 'max-w-md',
+              bodyHtml: `<p class="text-sm text-inkmuted leading-relaxed">「${esc(name)}」是旧版 Word 二进制格式（.doc），纯网页本地无法直接无损解析。<br/><br/>请用 Word 或 WPS 打开它，<b>另存为 .docx 或 .txt</b> 后再导入档案架即可完整保留正文和段落。</p>`,
+              footerHtml: `<button onclick="closeModal()" class="px-4 py-1.5 rounded-lg text-xs font-medium bg-wood text-paper">知道了</button>`
+            });
+            continue;
+          }
+
+          if (ext === 'docx') {
+            if (!window.mammoth) {
+              showToast('DOCX 解析库尚未加载，请检查网络后重试', 'error');
+              continue;
+            }
+            const buf = await file.arrayBuffer();
+            const res = await window.mammoth.extractRawText({ arrayBuffer: buf });
+            const content = String(res.value || '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim();
+            state.docs.unshift({
+              id: uid('d'),
+              title: baseTitle,
+              series: 'Word 导入',
+              content,
+              updatedAt: Date.now(),
+              scrollTop: 0
+            });
+            addedCount++;
+            continue;
+          }
+
+          if (ext === 'pdf') {
+            if (!window.pdfjsLib) {
+              showToast('PDF 解析库尚未加载，请检查网络后重试', 'error');
+              continue;
+            }
+            showToast(`正在解析 PDF「${baseTitle}」…`);
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            const buf = await file.arrayBuffer();
+            const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+            const pagesText = [];
+            for (let p = 1; p <= pdf.numPages; p++) {
+              const page = await pdf.getPage(p);
+              const tc = await page.getTextContent();
+              let line = '';
+              let lastY = null;
+              const lines = [];
+              for (const item of tc.items) {
+                const y = item.transform ? Math.round(item.transform[5]) : null;
+                if (lastY !== null && y !== null && Math.abs(y - lastY) > 6) {
+                  lines.push(line.trim());
+                  line = '';
+                }
+                line += item.str + (item.hasEOL ? '\n' : '');
+                if (y !== null) lastY = y;
+              }
+              if (line.trim()) lines.push(line.trim());
+              const pageStr = lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+              if (pageStr) pagesText.push(pageStr);
+            }
+            const content = pagesText.join('\n\n').trim();
+            if (!content) {
+              openModal({
+                title: '未能提取出 PDF 文字',
+                maxWidth: 'max-w-md',
+                bodyHtml: `<p class="text-sm text-inkmuted leading-relaxed">「${esc(name)}」看起来是纯图片扫描版 PDF（不含可复制的文字层），纯网页本地无法直接做 OCR 识别。<br/><br/>如果是电子版 PDF，请确认文字可选中；扫描版则需要先用 OCR 工具转为文字后再导入。</p>`,
+                footerHtml: `<button onclick="closeModal()" class="px-4 py-1.5 rounded-lg text-xs font-medium bg-wood text-paper">知道了</button>`
+              });
+              continue;
+            }
+            state.docs.unshift({
+              id: uid('d'),
+              title: baseTitle,
+              series: 'PDF 导入',
+              content,
+              updatedAt: Date.now(),
+              scrollTop: 0
+            });
+            addedCount++;
+            continue;
+          }
+
+          if (ext === 'epub') {
+            showToast(`正在解析电子书「${baseTitle}」…`);
+            const docs = await parseEpubFile(file);
+            for (let i = docs.length - 1; i >= 0; i--) {
+              state.docs.unshift(docs[i]);
+            }
+            addedCount += docs.length;
+            continue;
+          }
+
+          if (ext === 'html' || ext === 'htm') {
+            const buf = await file.arrayBuffer();
+            const html = decodeTextBuffer(buf);
+            const content = htmlToCleanText(html);
+            state.docs.unshift({
+              id: uid('d'),
+              title: baseTitle,
+              series: '网页导入',
+              content,
+              updatedAt: Date.now(),
+              scrollTop: 0
+            });
+            addedCount++;
+            continue;
+          }
+
+          // Default: .txt / .md / .markdown (with UTF-8 / GB18030 auto-detection)
+          const buf = await file.arrayBuffer();
+          const content = decodeTextBuffer(buf).replace(/\r/g, '');
+          state.docs.unshift({
+            id: uid('d'),
+            title: baseTitle,
+            series: '导入作品',
+            content,
+            updatedAt: Date.now(),
+            scrollTop: 0
+          });
+          addedCount++;
+        } catch (err) {
+          showToast(`导入「${name}」失败：${err && err.message ? err.message : '格式解析出错'}`, 'error');
+        }
+      }
+
+      if (addedCount > 0) {
+        saveState(true);
+        updateBadges();
+        renderArchiveView();
+        refreshIcons();
+        showToast(`成功导入 ${addedCount} 篇内容到档案架`, 'success');
+      }
+      e.target.value = '';
+    }
+
+    // ==================== IMMERSIVE READER ====================
+    let currentReaderDocId = null;
+    let currentReaderIsDraft = false;
+
+    function applyReaderPrefs() {
+      const overlay = document.getElementById('readerOverlay');
+      overlay.className = `fixed inset-0 z-50 flex flex-col transition-colors duration-200 reader-theme-${state.readerPrefs.theme}`;
+      const body = document.getElementById('readerBodyContent');
+      body.style.fontSize = state.readerPrefs.fontSize + 'px';
+      body.style.lineHeight = state.readerPrefs.lineHeight;
+      body.style.fontFamily = state.readerPrefs.serif
+        ? '"Noto Serif SC", "Songti SC", "STSong", Georgia, serif'
+        : '"Inter", "PingFang SC", "Microsoft YaHei", sans-serif';
+      document.getElementById('rFontSizeVal').textContent = state.readerPrefs.fontSize;
+      document.getElementById('rFontFamilyToggle').textContent = state.readerPrefs.serif ? '宋体衬线' : '黑体无衬线';
+    }
+
+    function openReader(docId, fromDraft = false) {
+      currentReaderIsDraft = fromDraft;
+      currentReaderDocId = docId;
+      let doc;
+      if (fromDraft) {
+        doc = {
+          id: docId,
+          title: state.deskDraft.title || '未命名草稿',
+          series: state.deskDraft.series || '写字桌草稿',
+          content: state.deskDraft.content || '（还没有写下正文）',
+          scrollTop: 0
+        };
+      } else {
+        doc = state.docs.find((d) => d.id === docId);
+        if (!doc) return;
+        state.lastReadDocId = doc.id;
+        saveState();
+      }
+
+      document.getElementById('readerHeaderTitle').textContent = doc.title || '无题篇章';
+      document.getElementById('readerHeaderMeta').textContent = `${doc.series || '未分类'} · ${countWords(doc.content)} 字`;
+      document.getElementById('readerBodyTitle').textContent = doc.title || '无题篇章';
+      document.getElementById('readerBodyMeta').textContent = `${doc.series || '未分类'} · ${countWords(doc.content)} 字`;
+      const rBody = document.getElementById('readerBodyContent');
+      const htmlSrc = fromDraft ? state.deskDraft.contentHtml : doc.contentHtml;
+      if (htmlSrc && /<[a-z]/i.test(htmlSrc)) {
+        rBody.innerHTML = htmlSrc;
+      } else {
+        rBody.textContent = doc.content || '（正文为空）';
+      }
+
+      // Prev / Next across archive
+      const idx = fromDraft ? -1 : state.docs.findIndex((d) => d.id === docId);
+      const prevBtn = document.getElementById('readerPrevBtn');
+      const nextBtn = document.getElementById('readerNextBtn');
+      prevBtn.disabled = fromDraft || idx <= 0;
+      nextBtn.disabled = fromDraft || idx < 0 || idx >= state.docs.length - 1;
+      document.getElementById('readerProgressText').textContent = fromDraft ? '草稿预览' : `第 ${idx + 1} / ${state.docs.length} 篇`;
+      prevBtn.onclick = () => { if (idx > 0) openReader(state.docs[idx - 1].id); };
+      nextBtn.onclick = () => { if (idx >= 0 && idx < state.docs.length - 1) openReader(state.docs[idx + 1].id); };
+
+      applyReaderPrefs();
+      document.getElementById('readerOverlay').classList.remove('hidden');
+      const scroller = document.getElementById('readerScrollArea');
+      scroller.scrollTop = (!fromDraft && doc.scrollTop) ? doc.scrollTop : 0;
+      refreshIcons();
+    }
+
+    // ==================== TAB 4: 写字桌 ====================
+    function plainTextToHtml(text) {
+      if (!text) return '';
+      return esc(text).replace(/\n/g, '<br>');
+    }
+
+    function applyDeskPrefs() {
+      if (!state.deskPrefs) state.deskPrefs = { fontSize: 17, lineHeight: '1.9', lined: false };
+      const ed = document.getElementById('deskBodyInput');
+      if (!ed) return;
+      const fs = Math.max(13, Math.min(30, Number(state.deskPrefs.fontSize) || 17));
+      const lh = String(state.deskPrefs.lineHeight || '1.9');
+      ed.style.fontSize = fs + 'px';
+      ed.style.lineHeight = lh;
+      const fsLbl = document.getElementById('deskFontSizeLabel');
+      if (fsLbl) fsLbl.textContent = String(fs);
+      const lhSel = document.getElementById('deskLineHeightSel');
+      if (lhSel) lhSel.value = lh;
+      ed.classList.toggle('lined-paper', !!state.deskPrefs.lined);
+      const linedBtn = document.getElementById('deskLinedToggleBtn');
+      if (linedBtn) linedBtn.classList.toggle('bg-parchment', !!state.deskPrefs.lined);
+    }
+    function startNewBlankDraft() {
+      state.deskDraft = { docId: null, title: '', series: '', content: '', contentHtml: '' };
+      saveState();
+      switchTab('desk');
+      document.getElementById('deskTitleInput').focus();
+    }
+
+    function loadDocIntoDesk(docId) {
+      const d = state.docs.find((x) => x.id === docId);
+      if (!d) return;
+      state.deskDraft = { docId: d.id, title: d.title, series: d.series || '', content: d.content || '', contentHtml: d.contentHtml || '' };
+      saveState();
+      switchTab('desk');
+      showToast(`已将「${d.title}」放到写字桌`);
+    }
+
+    function renderDeskView() {
+      const sel = document.getElementById('deskDocSelector');
+      sel.innerHTML = `<option value="">（当前：${state.deskDraft.docId ? '编辑中' : '新空白稿'}）</option>` +
+        state.docs.map((d) => `<option value="${esc(d.id)}" ${state.deskDraft.docId === d.id ? 'selected' : ''}>${esc(d.title || '无题')} (${countWords(d.content)}字)</option>`).join('');
+
+      document.getElementById('deskTitleInput').value = state.deskDraft.title || '';
+      document.getElementById('deskSeriesInput').value = state.deskDraft.series || '';
+      const ed = document.getElementById('deskBodyInput');
+      if (state.deskDraft.contentHtml) ed.innerHTML = state.deskDraft.contentHtml;
+      else ed.innerHTML = plainTextToHtml(state.deskDraft.content || '');
+      applyDeskPrefs();
+      document.getElementById('deskWordCount').textContent = `${countWords(state.deskDraft.content)} 字`;
+      renderDeskTray();
+    }
+
+    function applyTrayPrefs() {
+      const aside = document.getElementById('deskTrayAside');
+      const w = Math.max(280, Math.min(720, Number(state.trayWidth) || 390));
+      if (aside) aside.style.width = w + 'px';
+      const wBtn = document.getElementById('trayWidthToggleBtn');
+      if (wBtn) wBtn.textContent = w >= 500 ? '变窄' : '加宽';
+      const fs = Math.max(12, Math.min(22, Number(state.trayFontSize) || 14));
+      const fsLabel = document.getElementById('trayFontSizeLabel');
+      if (fsLabel) fsLabel.textContent = String(fs);
+    }
+
+    function renderDeskTray() {
+      applyTrayPrefs();
+      const fs = Math.max(12, Math.min(22, Number(state.trayFontSize) || 14));
+      const titleFs = fs + 1;
+      const html = state.pinnedTray.length === 0
+        ? `<div class="py-10 px-3 text-center text-inkmuted leading-relaxed" style="font-size:${fs}px;">桌边还是空的。<br/>你可以从<b>工具篮</b>或<b>材料色谱</b>点“抽到桌边”，或直接点上方“+ 抽卡”。</div>`
+        : state.pinnedTray.map((p) => {
+            if (p.kind === 'tool') {
+              const c = state.toolCards.find((x) => x.id === p.id);
+              if (!c) return '';
+              return `
+                <div class="pinned-card pt-5 p-3.5 rounded-xl bg-[#fffaf0] border ${c.isSecret ? 'border-secret/30' : 'border-wood/20'} space-y-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-1 flex-wrap">
+                      <span class="text-[11px] px-1.5 py-0.5 rounded bg-parchment text-wood font-medium">${esc(c.tag)}</span>
+                      ${c.isSecret ? '<span class="text-[11px] px-1.5 py-0.5 rounded bg-secret/10 text-secret font-medium">暗格</span>' : ''}
+                    </div>
+                    <button data-unpin="tool:${esc(c.id)}" class="text-inkmuted hover:text-secret shrink-0" title="放回篮子">
+                      <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                  <div class="font-serif font-bold text-ink leading-snug" style="font-size:${titleFs}px;">${esc(c.title)}</div>
+                  <div class="text-inkmuted leading-relaxed whitespace-pre-wrap" style="font-size:${fs}px;">${esc(c.content)}</div>
+                </div>`;
+            } else {
+              const m = state.materials.find((x) => x.id === p.id);
+              if (!m) return '';
+              const meta = spectrumMeta(m.spectrum);
+              return `
+                <div class="pinned-card pt-5 p-3.5 rounded-xl bg-[#fffaf0] border border-wood/20 space-y-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <span class="text-[11px] px-1.5 py-0.5 rounded border font-medium ${meta.badgeClass}">${meta.label} · ${m.spectrum}</span>
+                    <button data-unpin="material:${esc(m.id)}" class="text-inkmuted hover:text-secret shrink-0" title="放回色谱">
+                      <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                  <div class="font-serif font-bold text-ink leading-snug" style="font-size:${titleFs}px;">${esc(m.title)}</div>
+                  ${(m.imageData || (m.type === 'image' && m.url)) ? `<img src="${esc(m.imageData || m.url)}" class="w-full max-h-40 object-cover rounded-lg border border-wood/10" onerror="this.style.display='none'" />` : ''}
+                  <div class="text-inkmuted leading-relaxed whitespace-pre-wrap" style="font-size:${fs}px;">${esc(m.content)}</div>
+                </div>`;
+            }
+          }).join('');
+
+      ['deskTrayListDesktop', 'deskTrayListMobile'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = html;
+        el.querySelectorAll('[data-unpin]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const [kind, itemId] = btn.dataset.unpin.split(':');
+            togglePin(kind, itemId);
+          });
+        });
+      });
+      refreshIcons();
+    }
+
+    function openTrayPickerModal() {
+      const toolHtml = state.toolCards.map((c) => {
+        const checked = isPinned('tool', c.id);
+        return `
+          <label class="flex items-start gap-2.5 p-2 rounded-lg hover:bg-linen cursor-pointer border border-transparent hover:border-wood/10">
+            <input type="checkbox" data-pick="tool:${esc(c.id)}" ${checked ? 'checked' : ''} class="mt-0.5 accent-wood w-4 h-4 shrink-0" />
+            <div class="min-w-0">
+              <div class="text-xs font-medium text-ink flex items-center gap-1.5">
+                <span>${esc(c.title)}</span>
+                <span class="text-[10px] px-1.5 rounded bg-parchment text-wood">${esc(c.tag)}</span>
+                ${c.isSecret ? '<span class="text-[10px] px-1.5 rounded bg-secret/10 text-secret">暗格</span>' : ''}
+              </div>
+              <div class="text-[11px] text-inkmuted truncate">${esc(c.content.slice(0, 60))}</div>
+            </div>
+          </label>`;
+      }).join('');
+
+      const matHtml = state.materials.map((m) => {
+        const checked = isPinned('material', m.id);
+        const meta = spectrumMeta(m.spectrum);
+        return `
+          <label class="flex items-start gap-2.5 p-2 rounded-lg hover:bg-linen cursor-pointer border border-transparent hover:border-wood/10">
+            <input type="checkbox" data-pick="material:${esc(m.id)}" ${checked ? 'checked' : ''} class="mt-0.5 accent-wood w-4 h-4 shrink-0" />
+            <div class="min-w-0">
+              <div class="text-xs font-medium text-ink flex items-center gap-1.5">
+                <span>${esc(m.title)}</span>
+                <span class="text-[10px] px-1.5 rounded border ${meta.badgeClass}">${meta.label} ${m.spectrum}</span>
+              </div>
+              <div class="text-[11px] text-inkmuted truncate">${esc(m.content.slice(0, 60))}</div>
+            </div>
+          </label>`;
+      }).join('');
+
+      openModal({
+        title: '从工具篮与色谱抽卡到桌边',
+        maxWidth: 'max-w-lg',
+        bodyHtml: `
+          <div class="space-y-3">
+            <div>
+              <div class="text-xs font-bold text-wood mb-1.5">工具篮设定卡</div>
+              <div class="space-y-1 max-h-56 overflow-y-auto pr-1">${toolHtml || '<div class="text-xs text-inkmuted">暂无卡片</div>'}</div>
+            </div>
+            <div class="pt-2 border-t border-wood/10">
+              <div class="text-xs font-bold text-wood mb-1.5">材料色谱</div>
+              <div class="space-y-1 max-h-44 overflow-y-auto pr-1">${matHtml || '<div class="text-xs text-inkmuted">暂无材料</div>'}</div>
+            </div>
+          </div>
+        `,
+        footerHtml: `<button id="pickerDoneBtn" class="px-4 py-1.5 rounded-lg text-xs font-medium bg-wood text-paper">完成</button>`
+      });
+      document.getElementById('modalBody').querySelectorAll('[data-pick]').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          const [kind, id] = cb.dataset.pick.split(':');
+          const idx = state.pinnedTray.findIndex((p) => p.kind === kind && p.id === id);
+          if (cb.checked && idx < 0) state.pinnedTray.push({ kind, id });
+          else if (!cb.checked && idx >= 0) state.pinnedTray.splice(idx, 1);
+          saveState();
+          updateBadges();
+          renderDeskTray();
+        });
+      });
+      document.getElementById('pickerDoneBtn').onclick = closeModal;
+    }
+
+    function saveDeskDraftToArchive() {
+      const title = state.deskDraft.title.trim() || '无题篇章';
+      const series = state.deskDraft.series.trim() || '未分类';
+      const content = state.deskDraft.content;
+      if (state.deskDraft.docId) {
+        const d = state.docs.find((x) => x.id === state.deskDraft.docId);
+        if (d) {
+          d.title = title;
+          d.series = series;
+          d.content = content;
+          d.contentHtml = state.deskDraft.contentHtml || '';
+          d.updatedAt = Date.now();
+          showToast(`已更新档案「${title}」`, 'success');
+        }
+      } else {
+        const nd = { id: uid('d'), title, series, content, contentHtml: state.deskDraft.contentHtml || '', updatedAt: Date.now(), scrollTop: 0 };
+        state.docs.unshift(nd);
+        state.deskDraft.docId = nd.id;
+        showToast(`已存入档案架「${title}」`, 'success');
+      }
+      saveState(true);
+      updateBadges();
+      renderDeskView();
+    }
+
+    // ==================== TAB 5: AI专用 ====================
+    function renderAiView() {
+      const list = Array.isArray(state.aiPrompts) ? state.aiPrompts : [];
+      const tagBar = document.getElementById('aiTagFilters');
+      const tags = ['全部', ...AI_TAGS];
+      tagBar.innerHTML = tags.map((t) => {
+        const active = (state.activeAiTag || '全部') === t;
+        return `<button data-ai-tag="${esc(t)}" class="ai-tag-btn px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap border transition ${active ? 'bg-ink text-paper border-ink' : 'bg-paper text-inkmuted border-wood/15 hover:text-ink'}">${esc(t)}</button>`;
+      }).join('');
+      tagBar.querySelectorAll('.ai-tag-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeAiTag = btn.dataset.aiTag;
+          saveState();
+          renderAiView();
+          refreshIcons();
+        });
+      });
+
+      const q = (document.getElementById('aiSearchInput').value || '').trim().toLowerCase();
+      const filtered = list.filter((a) => {
+        if ((state.activeAiTag || '全部') !== '全部' && a.tag !== state.activeAiTag) return false;
+        if (q && !(a.title + ' ' + a.content + ' ' + a.tag).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const enabledCount = list.filter((x) => x.enabled).length;
+      document.getElementById('aiSummaryCount').textContent = `已启用 ${enabledCount} / ${list.length} 条指令`;
+
+      const grid = document.getElementById('aiCardsGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full py-12 text-center text-inkmuted text-sm bg-paper rounded-2xl border border-dashed border-wood/25">这一分类下暂时没有 AI 指令，点右上角“新增 AI 指令”添加。</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((a) => `
+        <div class="bg-[#fdf6ef] rounded-2xl border ${a.enabled ? 'border-secret/40 border-t-4 border-t-secret' : 'border-wood/20 opacity-80'} p-4 card-shadow flex flex-col justify-between gap-3 transition">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[11px] px-2 py-0.5 rounded-full bg-brass/15 text-wood font-medium">${esc(a.tag)}</span>
+                <span class="text-[11px] px-2 py-0.5 rounded-full ${a.enabled ? 'bg-wood/10 text-wood' : 'bg-linen text-inkmuted'}">${a.enabled ? '打包时自动带上' : '已停用'}</span>
+              </div>
+              <label class="flex items-center gap-1.5 text-xs cursor-pointer select-none shrink-0" title="切换是否随写字桌打包发送">
+                <input type="checkbox" data-ai-toggle="${esc(a.id)}" ${a.enabled ? 'checked' : ''} class="accent-brass w-4 h-4" />
+                <span class="text-[11px] font-medium ${a.enabled ? 'text-wood' : 'text-inkmuted'}">启用</span>
+              </label>
+            </div>
+            <h3 class="font-serif font-bold text-base text-ink mb-1.5 leading-snug">${esc(a.title)}</h3>
+            <p class="text-xs sm:text-[13px] text-inkmuted leading-relaxed whitespace-pre-wrap line-clamp-6">${esc(a.content)}</p>
+          </div>
+          <div class="pt-2.5 border-t border-wood/10 flex items-center justify-between text-xs">
+            <button data-ai-copy="${esc(a.id)}" class="text-wood hover:underline flex items-center gap-1">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i><span>复制这条</span>
+            </button>
+            <div class="flex items-center gap-3">
+              <button data-ai-edit="${esc(a.id)}" class="text-inkmuted hover:text-ink flex items-center gap-0.5">
+                <i data-lucide="edit-3" class="w-3 h-3"></i><span>编辑</span>
+              </button>
+              <button data-ai-del="${esc(a.id)}" class="text-inkmuted hover:text-secret" title="删除">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        </div>`).join('');
+
+      grid.querySelectorAll('[data-ai-toggle]').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          const item = state.aiPrompts.find((x) => x.id === cb.dataset.aiToggle);
+          if (!item) return;
+          item.enabled = cb.checked;
+          saveState();
+          updateBadges();
+          renderAiView();
+          refreshIcons();
+        });
+      });
+      grid.querySelectorAll('[data-ai-copy]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const item = state.aiPrompts.find((x) => x.id === btn.dataset.aiCopy);
+          if (!item) return;
+          const ok = await copyToClipboard(`【${item.title}】\n${item.content}`);
+          showToast(ok ? '已复制该条 AI 指令' : '复制失败', ok ? 'success' : 'error');
+        });
+      });
+      grid.querySelectorAll('[data-ai-edit]').forEach((btn) => {
+        btn.addEventListener('click', () => openAiEditorModal(btn.dataset.aiEdit));
+      });
+      grid.querySelectorAll('[data-ai-del]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = state.aiPrompts.find((x) => x.id === btn.dataset.aiDel);
+          if (!item) return;
+          confirmModal('删除 AI 指令', `确定删除「${item.title}」吗？`, () => {
+            state.aiPrompts = state.aiPrompts.filter((x) => x.id !== item.id);
+            saveState();
+            updateBadges();
+            renderAiView();
+            refreshIcons();
+            showToast('已删除 AI 指令');
+          });
+        });
+      });
+    }
+
+    function openAiEditorModal(aiId = null) {
+      const existing = aiId ? (state.aiPrompts || []).find((x) => x.id === aiId) : null;
+      openModal({
+        title: existing ? '编辑 AI 指令' : '新增 AI 指令',
+        maxWidth: 'max-w-lg',
+        bodyHtml: `
+          <div>
+            <label class="block text-xs font-medium text-inkmuted mb-1">分类标签</label>
+            <select id="aiTagSelect" class="w-full px-3 py-2 rounded-lg border border-wood/20 bg-paper text-sm">
+              ${AI_TAGS.map((t) => `<option value="${esc(t)}" ${(existing ? existing.tag : ((state.activeAiTag && state.activeAiTag !== '全部') ? state.activeAiTag : AI_TAGS[0])) === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-inkmuted mb-1">标题</label>
+            <input id="aiTitleInput" type="text" value="${esc(existing ? existing.title : '')}" placeholder="例如：禁止使用网文感叹号吐槽 / 润色指令模板" class="w-full px-3 py-2 rounded-lg border border-wood/20 bg-paper text-sm focus:outline-none focus:border-wood" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-inkmuted mb-1">指令内容</label>
+            <textarea id="aiContentInput" rows="8" placeholder="直接写给 AI 看的规则、禁用词、Few-Shot 例句或任务模板…" class="w-full px-3 py-2 rounded-lg border border-wood/20 bg-paper text-sm leading-relaxed focus:outline-none focus:border-wood">${esc(existing ? existing.content : '')}</textarea>
+          </div>
+          <label class="flex items-center gap-2 text-xs text-ink cursor-pointer select-none">
+            <input id="aiEnabledInput" type="checkbox" ${!existing || existing.enabled ? 'checked' : ''} class="accent-brass w-4 h-4" />
+            <span>默认启用（在写字桌点“打包给 Gemini”时自动附上）</span>
+          </label>
+        `,
+        footerHtml: `
+          <button onclick="closeModal()" class="px-3.5 py-1.5 rounded-lg text-xs border border-wood/20 hover:bg-linen">取消</button>
+          <button id="aiSaveBtn" class="px-4 py-1.5 rounded-lg text-xs font-medium bg-wood text-paper hover:bg-woodlight">保存指令</button>
+        `
+      });
+      document.getElementById('aiSaveBtn').onclick = () => {
+        const title = document.getElementById('aiTitleInput').value.trim();
+        if (!title) return showToast('请填写标题', 'error');
+        const payload = {
+          tag: document.getElementById('aiTagSelect').value,
+          title,
+          content: document.getElementById('aiContentInput').value.trim(),
+          enabled: document.getElementById('aiEnabledInput').checked
+        };
+        if (!Array.isArray(state.aiPrompts)) state.aiPrompts = [];
+        if (existing) {
+          Object.assign(existing, payload);
+          showToast('AI 指令已更新', 'success');
+        } else {
+          state.aiPrompts.unshift({ id: uid('ai'), ...payload });
+          showToast('已加入 AI 专用栏', 'success');
+        }
+        saveState();
+        closeModal();
+        updateBadges();
+        renderAiView();
+        refreshIcons();
+      };
+    }
+
+    // ==================== ONE-CLICK GEMINI PROMPT PACKAGER ====================
+    function openGeminiModal() {
+      const presets = {
+        continue: '请严格遵循上述设定、物理法则与文风要求，接着下面的正文自然往下续写（约800–1200字，直接进正文，不要加任何说明或总结）。',
+        polish: '请在不改变原有剧情走向与人物底色的前提下，按上述设定与文风锚点润色下面这段文字，去掉书面腔与AI说教感，直接输出润色后的正文。',
+        check: '请对照上述设定卡，帮我检查下面这段草稿是否存在物理法则错误、人物OOC、阶层视角漏风或信息隔离失控（透底）的问题，直接列出修改建议。',
+        outline: '请结合桌边抽出的设定卡与材料灵感，帮我构思 3 个符合本世界观基调的剧情走向或场景节拍，保持克制与现实逻辑。'
+      };
+
+      openModal({
+        title: '一键打包发给 Gemini（免配置版）',
+        maxWidth: 'max-w-2xl',
+        bodyHtml: `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" id="gpPresets">
+            <button data-p="continue" class="gp-btn px-2 py-1.5 rounded-lg text-xs font-medium border bg-wood text-paper border-wood">接着往下写</button>
+            <button data-p="polish" class="gp-btn px-2 py-1.5 rounded-lg text-xs font-medium border bg-paper text-ink border-wood/20">润色去AI腔</button>
+            <button data-p="check" class="gp-btn px-2 py-1.5 rounded-lg text-xs font-medium border bg-paper text-ink border-wood/20">查冲突/OOC</button>
+            <button data-p="outline" class="gp-btn px-2 py-1.5 rounded-lg text-xs font-medium border bg-paper text-ink border-wood/20">扩写大纲</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs pt-1">
+            <label class="flex items-center gap-1.5 cursor-pointer font-medium text-wood"><input id="gpIncAi" type="checkbox" checked class="accent-brass" /><span>带上「AI专用」已启用指令</span></label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="gpIncTools" type="checkbox" checked class="accent-wood" /><span>带上桌边工具卡</span></label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="gpIncMats" type="checkbox" checked class="accent-wood" /><span>带上桌边材料</span></label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="gpIncDraft" type="checkbox" checked class="accent-wood" /><span>带上当前草稿</span></label>
+            <label class="flex items-center gap-1.5 cursor-pointer text-secret font-medium"><input id="gpExclSecret" type="checkbox" checked class="accent-secret" /><span>排除暗格机密（防透底）</span></label>
+          </div>
+          <div>
+            <label class="block text-xs text-inkmuted mb-1">额外补充要求（可选）</label>
+            <input id="gpExtra" type="text" placeholder="例如：这场戏让莫多先陪笑周旋，别急着摸枪…" class="w-full px-3 py-1.5 rounded-lg border border-wood/20 bg-paper text-xs" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between text-xs text-inkmuted mb-1">
+              <span>即将复制的提示词预览</span>
+              <span id="gpCharCount" class="tabular-nums"></span>
+            </div>
+            <textarea id="gpPreview" readonly rows="10" class="w-full px-3 py-2 rounded-xl border border-wood/20 bg-linen/60 text-xs font-mono leading-relaxed text-ink"></textarea>
+          </div>
+        `,
+        footerHtml: `
+          <button onclick="closeModal()" class="px-3.5 py-1.5 rounded-lg text-xs border border-wood/20 hover:bg-linen">关闭</button>
+          <button id="gpCopyBtn" class="px-4 py-1.5 rounded-lg text-xs font-medium bg-brass text-paper hover:opacity-90 flex items-center gap-1.5">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i><span>一键复制提示词</span>
+          </button>
+        `
+      });
+
+      let activePreset = 'continue';
+      const buildPrompt = () => {
+        const incAi = document.getElementById('gpIncAi').checked;
+        const incTools = document.getElementById('gpIncTools').checked;
+        const incMats = document.getElementById('gpIncMats').checked;
+        const incDraft = document.getElementById('gpIncDraft').checked;
+        const exclSecret = document.getElementById('gpExclSecret').checked;
+        const extra = document.getElementById('gpExtra').value.trim();
+
+        const parts = [];
+        const tools = state.pinnedTray
+          .filter((p) => p.kind === 'tool')
+          .map((p) => state.toolCards.find((c) => c.id === p.id))
+          .filter((c) => c && !(exclSecret && c.isSecret));
+        const mats = state.pinnedTray
+          .filter((p) => p.kind === 'material')
+          .map((p) => state.materials.find((m) => m.id === p.id))
+          .filter(Boolean);
+
+        const aiList = (state.aiPrompts || []).filter((a) => a.enabled);
+        if (incAi && aiList.length) {
+          parts.push('【AI 专用指令与文风约束（严格遵守）】');
+          aiList.forEach((a) => {
+            parts.push(`### ${a.title}（${a.tag}）\n${a.content}`);
+          });
+          parts.push('');
+        }
+        if (incTools && tools.length) {
+          parts.push('【参考设定卡（严格遵循）】');
+          tools.forEach((c) => {
+            parts.push(`## ${c.title}（${c.tag}）\n${c.content}`);
+          });
+        }
+        if (incMats && mats.length) {
+          parts.push('\n【借用灵感材料】');
+          mats.forEach((m) => {
+            parts.push(`- [${spectrumMeta(m.spectrum).label} ${m.spectrum}] ${m.title}：${m.content}`);
+          });
+        }
+        parts.push('\n【本次任务】\n' + presets[activePreset] + (extra ? `\n补充要求：${extra}` : ''));
+        if (incDraft && (state.deskDraft.title || state.deskDraft.content)) {
+          parts.push(`\n【当前草稿：${state.deskDraft.title || '无题'}】\n${state.deskDraft.content}`);
+        }
+
+        const out = parts.join('\n').trim();
+        document.getElementById('gpPreview').value = out;
+        document.getElementById('gpCharCount').textContent = `约 ${out.length} 字符`;
+      };
+
+      document.querySelectorAll('.gp-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activePreset = btn.dataset.p;
+          document.querySelectorAll('.gp-btn').forEach((b) => {
+            const act = b.dataset.p === activePreset;
+            b.className = `gp-btn px-2 py-1.5 rounded-lg text-xs font-medium border ${act ? 'bg-wood text-paper border-wood' : 'bg-paper text-ink border-wood/20'}`;
+          });
+          buildPrompt();
+        });
+      });
+      ['gpIncAi', 'gpIncTools', 'gpIncMats', 'gpIncDraft', 'gpExclSecret'].forEach((id) => document.getElementById(id).addEventListener('change', buildPrompt));
+      document.getElementById('gpExtra').addEventListener('input', buildPrompt);
+      buildPrompt();
+
+      document.getElementById('gpCopyBtn').onclick = async () => {
+        const ok = await copyToClipboard(document.getElementById('gpPreview').value);
+        showToast(ok ? '已复制！直接粘贴到 Gemini 对话框即可' : '复制失败，请手动全选复制', ok ? 'success' : 'error');
+      };
+    }
+
+    // ==================== CLIPBOARD SYNC CODE MERGE ====================
+    function mergeIncomingState(incoming) {
+      let added = 0;
+      const mergeById = (targetArr, srcArr) => {
+        if (!Array.isArray(srcArr)) return;
+        const map = new Set(targetArr.map((x) => x.id));
+        srcArr.forEach((item) => {
+          if (item && item.id && !map.has(item.id)) {
+            targetArr.unshift(item);
+            map.add(item.id);
+            added++;
+          }
+        });
+      };
+      mergeById(state.baskets, incoming.baskets);
+      mergeById(state.toolCards, incoming.toolCards);
+      mergeById(state.materials, incoming.materials);
+      mergeById(state.docs, incoming.docs);
+      if (!Array.isArray(state.aiPrompts)) state.aiPrompts = [];
+      mergeById(state.aiPrompts, incoming.aiPrompts);
+      return added;
+    }
+
+    // ==================== BACKUP, SNAPSHOTS & MARKDOWN IMPORT ====================
+    async function openBackupModal() {
+      const snaps = await loadSnapshots();
+      const lastExp = state.lastExportedAt ? formatDate(state.lastExportedAt) : '尚未导出过文件备份';
+      const snapHtml = snaps.length === 0
+        ? `<div class="text-[11px] text-inkmuted py-3 text-center bg-linen/50 rounded-lg">暂无快照，编辑或按 Ctrl+S 时会自动生成。</div>`
+        : snaps.map((sn) => `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-linen/60 border border-wood/10 text-xs">
+              <div class="min-w-0">
+                <div class="font-medium text-ink truncate">${formatDate(sn.ts)} · ${esc(sn.reason)}</div>
+                <div class="text-[10px] text-inkmuted tabular-nums">工具${sn.toolCount} · 材料${sn.matCount} · 档案${sn.docCount} · 约${sn.wordTotal}字</div>
+              </div>
+              <button data-restore-snap="${esc(sn.id)}" class="shrink-0 px-2.5 py-1 rounded-lg bg-paper border border-wood/20 text-wood hover:bg-parchment/70 text-[11px] font-medium">恢复</button>
+            </div>`).join('');
+
+      openModal({
+        title: '自动保存、快照恢复与备份互传',
+        maxWidth: 'max-w-lg',
+        bodyHtml: `
+          <div class="p-3 rounded-xl bg-[#4f7a5a]/10 border border-[#4f7a5a]/25 text-xs text-ink leading-relaxed">
+            <b>双保险已开启：</b>每次修改都会在 0.2 秒内自动保存到本机浏览器（IndexedDB + localStorage），且每 2 分钟自动留一份<b>回滚快照</b>（最多 10 份）。<br/>
+            <span class="text-inkmuted">上次导出 .json 文件：${esc(lastExp)}（跨设备或清理浏览器缓存前请导出一次）。</span>
+          </div>
+          <div class="space-y-2 pt-1">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button id="bkManualSnap" class="px-3.5 py-2.5 rounded-xl border border-wood/25 bg-linen/70 text-wood text-xs font-medium flex items-center justify-center gap-1.5 hover:bg-parchment/70 transition">
+                <i data-lucide="history" class="w-4 h-4"></i><span>立即创建快照 (Ctrl+S)</span>
+              </button>
+              <button id="bkExportJson" class="px-3.5 py-2.5 rounded-xl bg-wood text-paper text-xs font-medium flex items-center justify-center gap-1.5 hover:bg-woodlight transition">
+                <i data-lucide="download" class="w-4 h-4"></i><span>导出完整备份（.json）</span>
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label class="px-3.5 py-2 rounded-xl border border-wood/20 bg-paper text-ink text-xs font-medium flex items-center justify-center gap-1.5 hover:bg-parchment/70 cursor-pointer transition">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i><span>导入备份（.json）</span>
+                <input id="bkImportJson" type="file" accept=".json" class="hidden" />
+              </label>
+              <label class="px-3.5 py-2 rounded-xl border border-wood/20 bg-paper text-ink text-xs font-medium flex items-center justify-center gap-1.5 hover:bg-parchment/70 cursor-pointer transition">
+                <i data-lucide="file-text" class="w-3.5 h-3.5"></i><span>导入世界书（.md）</span>
+                <input id="bkImportMd" type="file" accept=".md,.markdown,.txt" class="hidden" />
+              </label>
+            </div>
+          </div>
+          <!-- Instant Clipboard Sync Code (Zero Config, No File Hunting) -->
+          <div class="p-3.5 rounded-xl bg-linen/70 border border-brass/30 space-y-2">
+            <div class="text-xs font-bold text-wood flex items-center gap-1.5">
+              <i data-lucide="clipboard-copy" class="w-4 h-4 text-brass"></i><span>跨设备剪贴板同步口令（手机↔电脑不用找文件）</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button id="clipCopyCodeBtn" class="px-3 py-2 rounded-lg bg-brass/15 border border-brass/40 text-wood text-xs font-medium hover:bg-brass/25">复制同步口令（纯文字轻巧版）</button>
+              <button id="clipPasteToggleBtn" class="px-3 py-2 rounded-lg border border-wood/20 bg-paper text-ink text-xs font-medium hover:bg-parchment/70">粘贴口令导入 / 合并</button>
+            </div>
+            <div id="clipPasteBox" class="hidden space-y-2 pt-1">
+              <textarea id="clipPasteArea" rows="3" placeholder="在这里粘贴从另一台设备复制的同步口令（JSON）…" class="w-full px-2.5 py-1.5 rounded-lg border border-wood/20 bg-paper text-[11px] font-mono"></textarea>
+              <div class="flex items-center gap-2 justify-end">
+                <button id="clipMergeBtn" class="px-3 py-1 rounded-lg bg-wood text-paper text-[11px] font-medium">仅合并新增（不覆盖草稿）</button>
+                <button id="clipOverwriteBtn" class="px-3 py-1 rounded-lg border border-secret/30 text-secret text-[11px] font-medium hover:bg-secret/10">完整覆盖当前</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-wood/10">
+            <div class="text-xs font-bold text-wood mb-2 flex items-center justify-between">
+              <span>本机自动快照（点击可回滚）</span>
+              <span class="text-[10px] font-normal text-inkmuted">${snaps.length} / 10</span>
+            </div>
+            <div class="space-y-1.5 max-h-48 overflow-y-auto pr-1">${snapHtml}</div>
+          </div>
+          <div class="pt-2 border-t border-wood/10">
+            <button id="bkResetSeed" class="w-full px-3 py-2 rounded-lg text-xs text-secret border border-secret/20 hover:bg-secret/10 transition">清空并重置为空壳（重置前会自动留快照）</button>
+          </div>
+        `,
+        footerHtml: `<button onclick="closeModal()" class="px-3.5 py-1.5 rounded-lg text-xs border border-wood/20 hover:bg-linen">关闭</button>`
+      });
+
+      // Clipboard sync code handlers
+      document.getElementById('clipCopyCodeBtn').onclick = async () => {
+        const light = JSON.parse(JSON.stringify(state));
+        if (Array.isArray(light.materials)) {
+          light.materials.forEach((m) => {
+            if (m.imageData && String(m.imageData).startsWith('data:')) m.imageData = '';
+          });
+        }
+        const ok = await copyToClipboard(JSON.stringify(light));
+        showToast(ok ? '已复制同步口令！直接发到文件传输助手即可' : '复制失败，请用导出 .json', ok ? 'success' : 'error');
+      };
+      document.getElementById('clipPasteToggleBtn').onclick = () => {
+        document.getElementById('clipPasteBox').classList.toggle('hidden');
+      };
+      const parseClip = () => {
+        const raw = document.getElementById('clipPasteArea').value.trim();
+        if (!raw) { showToast('请先粘贴同步口令', 'error'); return null; }
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.baskets)) throw new Error('格式不对');
+          return parsed;
+        } catch (e) {
+          showToast('口令格式无法识别，请确认复制完整', 'error');
+          return null;
+        }
+      };
+      document.getElementById('clipMergeBtn').onclick = async () => {
+        const parsed = parseClip();
+        if (!parsed) return;
+        await createSnapshot('合并口令前备份');
+        const added = mergeIncomingState(parsed);
+        saveState(true);
+        closeModal();
+        switchTab(state.activeTab || 'tools');
+        showToast(`合并完成，新增 ${added} 条内容`, 'success');
+      };
+      document.getElementById('clipOverwriteBtn').onclick = async () => {
+        const parsed = parseClip();
+        if (!parsed) return;
+        await createSnapshot('口令覆盖前备份');
+        state = Object.assign(createSeedState(), parsed);
+        saveState(true);
+        closeModal();
+        switchTab(state.activeTab || 'tools');
+        showToast('已用同步口令覆盖当前数据', 'success');
+      };
+
+      document.getElementById('bkManualSnap').onclick = async () => {
+        await createSnapshot('手动快照');
+        showToast('已创建本地快照', 'success');
+        openBackupModal();
+      };
+
+      document.getElementById('modalBody').querySelectorAll('[data-restore-snap]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sn = snaps.find((x) => x.id === btn.dataset.restoreSnap);
+          if (!sn || !sn.data) return;
+          confirmModal('恢复快照', `确定恢复到 ${formatDate(sn.ts)} 的「${sn.reason}」吗？恢复前当前状态会自动保存为新快照。`, async () => {
+            await createSnapshot('恢复前备份');
+            state = Object.assign(createSeedState(), sn.data);
+            saveState(true);
+            switchTab(state.activeTab || 'tools');
+            showToast('已恢复到该快照', 'success');
+          }, false);
+        });
+      });
+
+      document.getElementById('bkExportJson').onclick = () => {
+        state.lastExportedAt = Date.now();
+        saveState(true);
+        const d = new Date();
+        const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+        downloadFile(`便携创作收纳箱备份_${stamp}.json`, JSON.stringify(state, null, 2), 'application/json;charset=utf-8');
+        showToast('备份已导出', 'success');
+        openBackupModal();
+      };
+
+      document.getElementById('bkImportJson').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(String(ev.target.result || ''));
+            if (!parsed || !Array.isArray(parsed.baskets)) throw new Error('格式不对');
+            state = Object.assign(createSeedState(), parsed);
+            saveState(true);
+            closeModal();
+            switchTab(state.activeTab || 'tools');
+            showToast('备份导入成功', 'success');
+          } catch (err) {
+            showToast('导入失败：文件不是有效的收纳箱备份', 'error');
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+
+      document.getElementById('bkImportMd').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const text = String(ev.target.result || '');
+          const basketName = file.name.replace(/\.(md|markdown|txt)$/i, '');
+          const nb = { id: uid('b'), name: basketName, description: `从「${file.name}」自动导入的世界书分区`, isSecretBasket: false };
+          state.baskets.push(nb);
+          const sections = text.split(/\n(?=###?\s+)/).map((s) => s.trim()).filter(Boolean);
+          let added = 0;
+          sections.forEach((sec) => {
+            const lines = sec.split('\n');
+            const heading = lines[0].replace(/^#+\s*/, '').trim() || basketName;
+            const body = lines.slice(1).join('\n').trim() || sec;
+            if (body) {
+              state.toolCards.push({ id: uid('t'), basketId: nb.id, tag: '世界观', title: heading.slice(0, 48), content: body, isSecret: /GM_ONLY|机密|暗格/i.test(heading) });
+              added++;
+            }
+          });
+          state.activeBasketId = nb.id;
+          saveState(true);
+          closeModal();
+          switchTab('tools');
+          showToast(`已导入新篮子「${basketName}」（${added} 张卡片）`, 'success');
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+
+      document.getElementById('bkResetSeed').onclick = () => {
+        closeModal();
+        confirmModal('重置数据', '将恢复为空白收纳箱初始状态（重置前会自动存一份快照），确定继续吗？', async () => {
+          await createSnapshot('重置前自动备份');
+          state = createSeedState();
+          saveState(true);
+          switchTab('tools');
+          showToast('已重置为初始模板');
+        });
+      };
+    }
+
+    // ==================== EVENT WIRING ====================
+    function bindEvents() {
+      // Main tabs
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Tool basket controls
+      document.getElementById('newBasketBtn').addEventListener('click', () => openBasketModal(null));
+      document.getElementById('editBasketBtn').addEventListener('click', () => openBasketModal(state.activeBasketId));
+      document.getElementById('deleteBasketBtn').addEventListener('click', () => {
+        const b = state.baskets.find((x) => x.id === state.activeBasketId);
+        if (!b) return;
+        if (state.baskets.length <= 1) return showToast('至少保留一个篮子', 'error');
+        confirmModal('删除篮子', `确定删除「${b.name}」以及里面的所有工具卡吗？`, () => {
+          state.toolCards = state.toolCards.filter((c) => c.basketId !== b.id);
+          state.baskets = state.baskets.filter((x) => x.id !== b.id);
+          state.activeBasketId = state.baskets[0].id;
+          saveState();
+          renderToolsView();
+          updateBadges();
+          refreshIcons();
+          showToast('已删除篮子');
+        });
+      });
+      document.getElementById('newToolCardBtn').addEventListener('click', () => openToolEditorModal(null));
+      document.getElementById('toolSearchInput').addEventListener('input', () => { renderToolsView(); refreshIcons(); });
+      document.getElementById('hideSecretToggle').addEventListener('change', (e) => {
+        state.hideSecrets = e.target.checked;
+        saveState();
+        renderToolsView();
+        refreshIcons();
+      });
+
+      // Materials controls & quick drop
+      document.getElementById('newMaterialBtn').addEventListener('click', () => openMaterialEditorModal(null));
+      function parseDroppedLink(rawText, fallbackType) {
+        const urlMatch = rawText.match(/https?:\/\/[^\s]+/i);
+        const url = urlMatch ? urlMatch[0].replace(/[),.;!?，。；！？]+$/, '') : '';
+        let type = fallbackType;
+        let platform = '';
+        let title = rawText.replace(url, '').trim();
+        let coverUrl = '';
+        let source = '';
+
+        // Auto-extract 《歌名》 / 「标题」 from NetEase / QQ Music / Bilibili share text
+        const quoted = rawText.match(/[《「]([^》」]{1,60})[》」]/);
+        if (quoted && quoted[1]) {
+          title = quoted[1].trim();
+        }
+
+        if (url) {
+          if (/music\.163\.com|163cn\.tv/i.test(url)) {
+            type = 'music'; platform = '网易云音乐'; source = '网易云音乐';
+          } else if (/y\.qq\.com/i.test(url)) {
+            type = 'music'; platform = 'QQ音乐'; source = 'QQ音乐';
+          } else if (/open\.spotify\.com/i.test(url)) {
+            type = 'music'; platform = 'Spotify'; source = 'Spotify';
+          } else if (/music\.apple\.com/i.test(url)) {
+            type = 'music'; platform = 'Apple Music'; source = 'Apple Music';
+          } else if (/bilibili\.com|b23\.tv/i.test(url)) {
+            type = type === 'idea' ? 'music' : type; platform = 'B站'; source = 'B站';
+          } else if (/youtube\.com|youtu\.be/i.test(url)) {
+            type = 'music'; platform = 'YouTube'; source = 'YouTube';
+            const yt = url.match(/(?:v=|youtu\.be\/|shorts\/)([A-Za-z0-9_-]{11})/);
+            if (yt && yt[1]) coverUrl = `https://img.youtube.com/vi/${yt[1]}/hqdefault.jpg`;
+          }
+          if (!title) title = platform ? `${platform} 歌曲（可点详情改名）` : '参考链接';
+        }
+        return { type, platform, source, url, title: (title || rawText).slice(0, 40), coverUrl };
+      }
+
+      async function tryFetchOEmbed(matId, url) {
+        if (!url) return;
+        let endpoint = '';
+        if (/open\.spotify\.com/i.test(url)) {
+          endpoint = `https://open.spotify.com/oembed?url=${encodeURIComponent(url)}`;
+        } else if (/youtube\.com|youtu\.be/i.test(url)) {
+          endpoint = `https://www.youtube.com/oembed?url=${encodeURIComponent(url)}&format=json`;
+        }
+        if (!endpoint) return;
+        try {
+          const res = await fetch(endpoint);
+          if (!res.ok) return;
+          const data = await res.json();
+          const m = state.materials.find((x) => x.id === matId);
+          if (!m) return;
+          if (data.title) m.title = String(data.title).slice(0, 48);
+          if (data.author_name && !m.source) m.source = String(data.author_name);
+          if (data.thumbnail_url && !m.imageData) m.imageData = String(data.thumbnail_url);
+          saveState();
+          renderMaterialsView();
+          refreshIcons();
+          showToast('已自动识别歌名与封面', 'success');
+        } catch (e) {}
+      }
+
+      const doQuickDrop = () => {
+        const input = document.getElementById('quickDropInput');
+        const text = input.value.trim();
+        if (!text) return;
+        const rawType = document.getElementById('quickDropType').value;
+        const parsed = parseDroppedLink(text, rawType);
+        const spec = state.activeMaterialZone === 'real' ? 18 : state.activeMaterialZone === 'fantasy' ? 82 : 50;
+        const newMat = {
+          id: uid('m'),
+          type: parsed.type,
+          platform: parsed.platform,
+          title: parsed.title,
+          spectrum: Math.max(8, Math.min(92, spec + Math.round((Math.random() - 0.5) * 20))),
+          posY: 22 + Math.round(Math.random() * 56),
+          source: parsed.source,
+          url: parsed.url,
+          imageData: parsed.coverUrl,
+          content: parsed.url ? text.replace(parsed.url, '').trim() : (text.length > 32 ? text : '')
+        };
+        state.materials.unshift(newMat);
+        input.value = '';
+        saveState();
+        renderMaterialsView();
+        refreshIcons();
+        if (parsed.url && (parsed.platform === 'Spotify' || parsed.platform === 'YouTube')) {
+          showToast(`已丢入 ${parsed.platform}，正在尝试抓取歌名与封面…`);
+          tryFetchOEmbed(newMat.id, parsed.url);
+        } else if (parsed.platform && !parsed.coverUrl) {
+          showToast(`已识别 ${parsed.platform}；国内平台不支持自动抓封面，可点“详情”补图`, 'success');
+        } else {
+          showToast('已丢进色谱桌面，可按住拖动', 'success');
+        }
+      };
+      document.getElementById('quickDropAddBtn').addEventListener('click', doQuickDrop);
+      document.getElementById('quickDropInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); doQuickDrop(); }
+      });
+      document.getElementById('quickDropImgInput').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          const dataUrl = await compressImageToDataUrl(file);
+          const spec = state.activeMaterialZone === 'real' ? 20 : state.activeMaterialZone === 'fantasy' ? 80 : 50;
+          state.materials.unshift({
+            id: uid('m'),
+            type: 'image',
+            title: file.name.replace(/\.[^.]+$/, '').slice(0, 28) || '灵感图片',
+            spectrum: spec,
+            posY: 25 + Math.round(Math.random() * 45),
+            source: '本地图片',
+            url: '',
+            imageData: dataUrl,
+            content: ''
+          });
+          saveState();
+          renderMaterialsView();
+          refreshIcons();
+          showToast('图片已丢进桌面，可按住拖动定位', 'success');
+        } catch (err) {
+          showToast('图片读取失败', 'error');
+        }
+        e.target.value = '';
+      });
+      document.getElementById('toggleMatViewBtn').addEventListener('click', () => {
+        state.materialViewMode = state.materialViewMode === 'list' ? 'board' : 'list';
+        saveState();
+        renderMaterialsView();
+        refreshIcons();
+      });
+      document.querySelectorAll('.zone-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeMaterialZone = btn.dataset.zone;
+          saveState();
+          renderMaterialsView();
+          refreshIcons();
+        });
+      });
+      document.querySelectorAll('.mtype-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeMaterialType = btn.dataset.mtype;
+          saveState();
+          renderMaterialsView();
+          refreshIcons();
+        });
+      });
+
+      // Archive controls
+      document.getElementById('importDocInput').addEventListener('change', handleDocFileImport);
+      document.getElementById('archiveNewDocBtn').addEventListener('click', startNewBlankDraft);
+      document.getElementById('archiveSearchInput').addEventListener('input', () => { renderArchiveView(); refreshIcons(); });
+
+      // Desk controls
+      document.getElementById('deskDocSelector').addEventListener('change', (e) => {
+        const id = e.target.value;
+        if (!id) startNewBlankDraft();
+        else loadDocIntoDesk(id);
+      });
+      document.getElementById('deskNewBlankBtn').addEventListener('click', startNewBlankDraft);
+      document.getElementById('deskSaveToArchiveBtn').addEventListener('click', saveDeskDraftToArchive);
+      document.getElementById('deskReadModeBtn').addEventListener('click', () => openReader(state.deskDraft.docId || 'draft', true));
+      document.getElementById('openGeminiModalBtn').addEventListener('click', openGeminiModal);
+
+      const onDraftChange = () => {
+        state.deskDraft.title = document.getElementById('deskTitleInput').value;
+        state.deskDraft.series = document.getElementById('deskSeriesInput').value;
+        const ed = document.getElementById('deskBodyInput');
+        state.deskDraft.contentHtml = ed.innerHTML;
+        state.deskDraft.content = ed.innerText || '';
+        document.getElementById('deskWordCount').textContent = `${countWords(state.deskDraft.content)} 字`;
+        document.getElementById('deskSaveStatus').textContent = '已自动暂存';
+        saveState();
+      };
+      ['deskTitleInput', 'deskSeriesInput', 'deskBodyInput'].forEach((id) => document.getElementById(id).addEventListener('input', onDraftChange));
+
+      // Paste as clean plain text to keep formatting tidy
+      document.getElementById('deskBodyInput').addEventListener('paste', (e) => {
+        e.preventDefault();
+        const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+        document.execCommand('insertText', false, text);
+      });
+
+      // Rich-text format & alignment buttons (preserve selection via mousedown preventDefault)
+      document.querySelectorAll('.desk-cmd-btn').forEach((btn) => {
+        btn.addEventListener('mousedown', (e) => e.preventDefault());
+        btn.addEventListener('click', () => {
+          const ed = document.getElementById('deskBodyInput');
+          ed.focus();
+          document.execCommand(btn.dataset.cmd, false, null);
+          onDraftChange();
+        });
+      });
+
+      // Desk font size & line height controls
+      document.getElementById('deskFontMinusBtn').addEventListener('click', () => {
+        if (!state.deskPrefs) state.deskPrefs = { fontSize: 17, lineHeight: '1.9', lined: false };
+        state.deskPrefs.fontSize = Math.max(13, (Number(state.deskPrefs.fontSize) || 17) - 1);
+        applyDeskPrefs();
+        saveState();
+      });
+      document.getElementById('deskFontPlusBtn').addEventListener('click', () => {
+        if (!state.deskPrefs) state.deskPrefs = { fontSize: 17, lineHeight: '1.9', lined: false };
+        state.deskPrefs.fontSize = Math.min(30, (Number(state.deskPrefs.fontSize) || 17) + 1);
+        applyDeskPrefs();
+        saveState();
+      });
+      document.getElementById('deskLineHeightSel').addEventListener('change', (e) => {
+        if (!state.deskPrefs) state.deskPrefs = { fontSize: 17, lineHeight: '1.9', lined: false };
+        state.deskPrefs.lineHeight = e.target.value;
+        applyDeskPrefs();
+        saveState();
+      });
+
+      // Quick insert buttons for contenteditable
+      document.querySelectorAll('.desk-insert-btn').forEach((btn) => {
+        btn.addEventListener('mousedown', (e) => e.preventDefault());
+        btn.addEventListener('click', () => {
+          const ed = document.getElementById('deskBodyInput');
+          ed.focus();
+          const ins = btn.dataset.insert;
+          document.execCommand('insertText', false, ins);
+          if (ins === '“”' || ins === '「」') {
+            const sel = window.getSelection();
+            if (sel && sel.rangeCount && sel.getRangeAt(0).startOffset > 0) {
+              sel.modify('move', 'backward', 'character');
+            }
+          }
+          onDraftChange();
+        });
+      });
+
+      document.getElementById('deskLinedToggleBtn').addEventListener('click', () => {
+        if (!state.deskPrefs) state.deskPrefs = { fontSize: 17, lineHeight: '1.9', lined: false };
+        state.deskPrefs.lined = !state.deskPrefs.lined;
+        applyDeskPrefs();
+        saveState();
+      });
+      document.getElementById('deskExportTxtBtn').addEventListener('click', () => {
+        downloadFile(`${state.deskDraft.title || '草稿'}.txt`, state.deskDraft.content || '');
+        showToast('已导出 .txt');
+      });
+      document.getElementById('deskExportMdBtn').addEventListener('click', () => {
+        downloadFile(`${state.deskDraft.title || '草稿'}.md`, `# ${state.deskDraft.title || '草稿'}\n\n${state.deskDraft.content || ''}`);
+        showToast('已导出 .md');
+      });
+
+      // Tray font & resize controls
+      const bumpTrayFont = (delta) => {
+        state.trayFontSize = Math.max(12, Math.min(22, (Number(state.trayFontSize) || 14) + delta));
+        saveState();
+        renderDeskTray();
+      };
+      document.getElementById('trayFontMinusBtn').addEventListener('click', () => bumpTrayFont(-1));
+      document.getElementById('trayFontPlusBtn').addEventListener('click', () => bumpTrayFont(1));
+      document.getElementById('trayFontMinusMobileBtn').addEventListener('click', () => bumpTrayFont(-1));
+      document.getElementById('trayFontPlusMobileBtn').addEventListener('click', () => bumpTrayFont(1));
+      document.getElementById('trayWidthToggleBtn').addEventListener('click', () => {
+        state.trayWidth = (Number(state.trayWidth) || 390) >= 500 ? 390 : 560;
+        saveState();
+        applyTrayPrefs();
+      });
+      const resizer = document.getElementById('deskTrayResizer');
+      if (resizer) {
+        let resizing = false;
+        let startX = 0, startW = 390;
+        resizer.addEventListener('pointerdown', (e) => {
+          resizing = true;
+          startX = e.clientX;
+          startW = Number(state.trayWidth) || 390;
+          resizer.setPointerCapture(e.pointerId);
+          resizer.classList.add('resizing');
+        });
+        resizer.addEventListener('pointermove', (e) => {
+          if (!resizing) return;
+          const nextW = Math.max(280, Math.min(720, startW + (startX - e.clientX)));
+          state.trayWidth = Math.round(nextW);
+          applyTrayPrefs();
+        });
+        const stopResize = (e) => {
+          if (!resizing) return;
+          resizing = false;
+          resizer.classList.remove('resizing');
+          try { resizer.releasePointerCapture(e.pointerId); } catch (_) {}
+          saveState();
+        };
+        resizer.addEventListener('pointerup', stopResize);
+        resizer.addEventListener('pointercancel', stopResize);
+      }
+
+      // Tray pickers & mobile drawer
+      document.getElementById('openPickerDesktopBtn').addEventListener('click', openTrayPickerModal);
+      document.getElementById('openPickerMobileBtn').addEventListener('click', openTrayPickerModal);
+      document.getElementById('clearTrayDesktopBtn').addEventListener('click', () => {
+        state.pinnedTray = [];
+        saveState();
+        updateBadges();
+        renderDeskTray();
+        showToast('桌边已清空');
+      });
+      document.getElementById('mobileTrayFab').addEventListener('click', () => document.getElementById('mobileTrayBackdrop').classList.remove('hidden'));
+      document.getElementById('closeMobileTrayBtn').addEventListener('click', () => document.getElementById('mobileTrayBackdrop').classList.add('hidden'));
+      document.getElementById('mobileTrayBackdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'mobileTrayBackdrop') e.target.classList.add('hidden');
+      });
+
+      // Reader events
+      document.getElementById('closeReaderBtn').addEventListener('click', () => document.getElementById('readerOverlay').classList.add('hidden'));
+      document.getElementById('readerToDeskBtn').addEventListener('click', () => {
+        document.getElementById('readerOverlay').classList.add('hidden');
+        if (!currentReaderIsDraft && currentReaderDocId) loadDocIntoDesk(currentReaderDocId);
+        else switchTab('desk');
+      });
+      document.getElementById('readerSettingsToggleBtn').addEventListener('click', () => document.getElementById('readerSettingsPanel').classList.toggle('hidden'));
+      document.querySelectorAll('.rtheme-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.readerPrefs.theme = btn.dataset.rtheme;
+          saveState();
+          applyReaderPrefs();
+        });
+      });
+      document.getElementById('rFontMinus').addEventListener('click', () => {
+        state.readerPrefs.fontSize = Math.max(14, state.readerPrefs.fontSize - 1);
+        saveState();
+        applyReaderPrefs();
+      });
+      document.getElementById('rFontPlus').addEventListener('click', () => {
+        state.readerPrefs.fontSize = Math.min(28, state.readerPrefs.fontSize + 1);
+        saveState();
+        applyReaderPrefs();
+      });
+      document.getElementById('rFontFamilyToggle').addEventListener('click', () => {
+        state.readerPrefs.serif = !state.readerPrefs.serif;
+        saveState();
+        applyReaderPrefs();
+      });
+      document.querySelectorAll('.rline-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.readerPrefs.lineHeight = btn.dataset.rline;
+          saveState();
+          applyReaderPrefs();
+        });
+      });
+      let scrollSaveTimer = null;
+      document.getElementById('readerScrollArea').addEventListener('scroll', (e) => {
+        if (currentReaderIsDraft || !currentReaderDocId) return;
+        const top = e.target.scrollTop;
+        if (scrollSaveTimer) clearTimeout(scrollSaveTimer);
+        scrollSaveTimer = setTimeout(() => {
+          const d = state.docs.find((x) => x.id === currentReaderDocId);
+          if (d) { d.scrollTop = top; saveState(); }
+        }, 300);
+      });
+
+      // AI专用 controls
+      document.getElementById('aiNewCardBtn').addEventListener('click', () => openAiEditorModal(null));
+      document.getElementById('aiSearchInput').addEventListener('input', () => { renderAiView(); refreshIcons(); });
+      document.getElementById('aiCopyEnabledBtn').addEventListener('click', async () => {
+        const on = (state.aiPrompts || []).filter((a) => a.enabled);
+        if (!on.length) return showToast('目前没有已启用的 AI 指令', 'error');
+        const txt = ['【AI 专用指令与文风约束】', ...on.map((a) => `### ${a.title}（${a.tag}）\n${a.content}`)].join('\n\n');
+        const ok = await copyToClipboard(txt);
+        showToast(ok ? `已复制 ${on.length} 条已启用指令` : '复制失败', ok ? 'success' : 'error');
+      });
+      document.getElementById('aiToggleAllBtn').addEventListener('click', () => {
+        const list = state.aiPrompts || [];
+        if (!list.length) return;
+        const allOn = list.every((a) => a.enabled);
+        list.forEach((a) => { a.enabled = !allOn; });
+        saveState();
+        updateBadges();
+        renderAiView();
+        refreshIcons();
+        showToast(allOn ? '已全部停用' : '已全部启用');
+      });
+
+      // Backup modal & generic modal close
+      document.getElementById('openBackupBtn').addEventListener('click', openBackupModal);
+      const pill = document.getElementById('autoSavePill');
+      if (pill) pill.addEventListener('click', openBackupModal);
+      window.addEventListener('beforeunload', () => saveState(true));
+      window.addEventListener('pagehide', () => saveState(true));
+      document.addEventListener('keydown', async (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          saveState(true);
+          await createSnapshot('快捷键保存');
+          showToast('已立即保存并创建快照', 'success');
+        }
+      });
+      document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+      document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'modalBackdrop') closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeModal();
+          document.getElementById('mobileTrayBackdrop').classList.add('hidden');
+        }
+      });
+    }
+
+    // ==================== BOOT ====================
+    (async function init() {
+      await loadState();
+      bindEvents();
+      switchTab(state.activeTab || 'tools');
+      updateAutoSaveUI('saved');
+      refreshIcons();
+    })();
+  </script>
+</body>
+</html>
